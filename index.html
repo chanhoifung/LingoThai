@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SiamLingo — Learn Thai, Have Fun!</title>
+  <title>LingoThai — Learn Thai, Have Fun!</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Nunito (rounded friendly UI) & Sarabun (looped traditional Thai) + Mali (handwriting Thai) -->
@@ -70,7 +70,20 @@
       letter-spacing: 0.01em;
     }
 
-    /* Chunky 3D Duolingo-style Buttons */
+    /* Crisp Geometric / Square-Corner Aesthetic (Distinct from rounded Duolingo style) */
+    .rounded-3xl,
+    .rounded-2xl,
+    .rounded-xl,
+    .rounded-lg,
+    .rounded-full {
+      border-radius: 3px !important;
+    }
+    .btn-node {
+      border-radius: 6px !important;
+      box-shadow: 4px 4px 0 rgba(15, 23, 42, 0.14);
+    }
+
+    /* Chunky 3D Geometric Buttons */
     .btn-3d {
       transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
       position: relative;
@@ -295,7 +308,7 @@
       <!-- Mobile Brand / Desktop Spacer -->
       <div class="flex items-center gap-2 lg:hidden">
         <div id="mobile-mascot" class="w-8 h-8"></div>
-        <span class="font-black text-xl text-duo-green tracking-tight">SiamLingo</span>
+        <span class="font-black text-xl text-duo-green tracking-tight">LingoThai</span>
       </div>
 
       <!-- Thai Flag Badge -->
@@ -359,7 +372,7 @@
         <div class="flex items-center gap-3 px-2 mb-8">
           <div id="desktop-mascot" class="w-11 h-11 animate-float"></div>
           <div>
-            <div class="font-black text-2xl text-duo-green leading-none tracking-tight">SiamLingo</div>
+            <div class="font-black text-2xl text-duo-green leading-none tracking-tight">LingoThai</div>
             <div class="text-xs font-bold text-duo-muted mt-0.5">ภาษาไทยง่ายๆ</div>
           </div>
         </div>
@@ -858,7 +871,9 @@
               { type: 'read_mc', prompt: 'What does this Thai greeting mean?', thai: 'สวัสดี', rtgs: 'sà-wàt-dii', options: ['Hello / Goodbye', 'Thank you', 'Delicious', 'How much?'], answer: 0 },
               { type: 'listen_mc', prompt: 'Tap what you hear', thai: 'สวัสดีครับ', rtgs: 'sà-wàt-dii khráp', options: [ { thai: 'สวัสดีครับ', rtgs: 'sà-wàt-dii khráp', en: 'Hello (male polite)' }, { thai: 'ขอบคุณครับ', rtgs: 'khɔ̀ɔp-khun khráp', en: 'Thank you (male polite)' }, { thai: 'ใช่ครับ', rtgs: 'châi khráp', en: 'Yes (polite)' }, { thai: 'ไม่ครับ', rtgs: 'mâi khráp', en: 'No (polite)' } ], answer: 0 },
               { type: 'speak', prompt: 'Say "Hello" politely in Thai', thai: 'สวัสดีครับ', rtgs: 'sà-wàt-dii khráp', en: 'Hello / Goodbye (male polite)' },
-              { type: 'write', prompt: 'Trace "ส" (sɔ̌ɔ sǔea — as in สวัสดี)', char: 'ส', rtgs: 'sɔ̌ɔ sǔea', meaning: 'Tiger (s sound)' }
+              { type: 'write', prompt: 'Trace "ส" (sɔ̌ɔ sǔea — as in สวัสดี)', char: 'ส', rtgs: 'sɔ̌ɔ sǔea', meaning: 'Tiger (s sound)' },
+              { type: 'build', prompt: 'Build: "Hello (male polite)"', direction: 'en-th', enPrompt: 'Hello (male polite)', tiles: ['สวัสดี', 'ครับ', 'ไม่', 'ขอบคุณ'], answer: ['สวัสดี', 'ครับ'], rtgsHint: 'sà-wàt-dii khráp' },
+              { type: 'read_mc', prompt: 'Which polite particle do male speakers use?', thai: 'ครับ', rtgs: 'khráp', options: ['Male polite particle', 'Female polite particle', 'Question word', 'Thank you'], answer: 0 }
             ]
           },
           {
@@ -869,7 +884,9 @@
               { type: 'read_mc', prompt: 'What does "ขอบคุณ" mean?', thai: 'ขอบคุณ', rtgs: 'khɔ̀ɔp-khun', options: ['Sorry', 'Thank you', 'Yes', 'Delicious'], answer: 1 },
               { type: 'listen_mc', prompt: 'Listen and pick the phrase for "Excuse me / Sorry"', thai: 'ขอโทษ', rtgs: 'khɔ̌ɔ-thôot', options: [ { thai: 'ขอบคุณ', rtgs: 'khɔ̀ɔp-khun', en: 'Thank you' }, { thai: 'ขอโทษ', rtgs: 'khɔ̌ɔ-thôot', en: 'Sorry / Excuse me' }, { thai: 'ไม่เป็นไร', rtgs: 'mâi pen rai', en: 'No problem' }, { thai: 'ใช่', rtgs: 'châi', en: 'Yes' } ], answer: 1 },
               { type: 'build', prompt: 'Build: "No problem / Never mind"', direction: 'en-th', enPrompt: 'No problem / It is okay', tiles: ['ไม่', 'เป็นไร', 'ขอบคุณ', 'ใช่'], answer: ['ไม่', 'เป็นไร'], rtgsHint: 'mâi pen rai' },
-              { type: 'speak', prompt: 'Say "Thank you" politely', thai: 'ขอบคุณครับ', rtgs: 'khɔ̀ɔp-khun khráp', en: 'Thank you (polite)' }
+              { type: 'speak', prompt: 'Say "Thank you" politely', thai: 'ขอบคุณครับ', rtgs: 'khɔ̀ɔp-khun khráp', en: 'Thank you (polite)' },
+              { type: 'read_mc', prompt: 'What does "ไม่เป็นไรครับ" mean?', thai: 'ไม่เป็นไรครับ', rtgs: 'mâi pen rai khráp', options: ['No problem / Never mind', 'Too expensive', 'Please help', 'Good night'], answer: 0 },
+              { type: 'write', prompt: 'Trace "ข" (khɔ̌ɔ khài — as in ขอบคุณ)', char: 'ข', rtgs: 'khɔ̌ɔ khài', meaning: 'Egg (kh sound)' }
             ]
           },
           {
@@ -880,7 +897,20 @@
               { type: 'read_mc', prompt: 'Translate this phrase', thai: 'ยินดีที่ได้รู้จัก', rtgs: 'yin-dii thîi dâi rúu-jàk', options: ['Nice to meet you', 'See you later', 'Excuse me', 'How much?'], answer: 0 },
               { type: 'build', prompt: 'Build: "How are you?"', direction: 'en-th', enPrompt: 'How are you?', tiles: ['สบายดี', 'ไหม', 'ไม่', 'กาแฟ'], answer: ['สบายดี', 'ไหม'], rtgsHint: 'sà-baai-dii mǎi' },
               { type: 'listen_mc', prompt: 'What did you hear?', thai: 'ผมชื่อ', rtgs: 'phǒm chûe', options: [ { thai: 'ผมชื่อ', rtgs: 'phǒm chûe', en: 'My name is (male)' }, { thai: 'สบายดี', rtgs: 'sà-baai-dii', en: 'I am fine' }, { thai: 'ขอโทษ', rtgs: 'khɔ̌ɔ-thôot', en: 'Sorry' }, { thai: 'สวัสดี', rtgs: 'sà-wàt-dii', en: 'Hello' } ], answer: 0 },
-              { type: 'speak', prompt: 'Practice asking "How are you?"', thai: 'สบายดีไหม', rtgs: 'sà-baai-dii mǎi', en: 'How are you?' }
+              { type: 'speak', prompt: 'Practice asking "How are you?"', thai: 'สบายดีไหม', rtgs: 'sà-baai-dii mǎi', en: 'How are you?' },
+              { type: 'build', prompt: 'Build: "I am fine (male polite)"', direction: 'en-th', enPrompt: 'I am fine (male polite)', tiles: ['ผม', 'สบายดี', 'ครับ', 'หิว'], answer: ['ผม', 'สบายดี', 'ครับ'], rtgsHint: 'phǒm sà-baai-dii khráp' }
+            ]
+          },
+          {
+            id: 'u1-l4',
+            title: 'Yes, No & Basic Questions',
+            icon: 'chat',
+            exercises: [
+              { type: 'read_mc', prompt: 'What does "ใช่ครับ" mean?', thai: 'ใช่ครับ', rtgs: 'châi khráp', options: ['Yes (male polite)', 'No', 'Maybe', 'Sorry'], answer: 0 },
+              { type: 'read_mc', prompt: 'What does "ไม่ใช่ครับ" mean?', thai: 'ไม่ใช่ครับ', rtgs: 'mâi châi khráp', options: ['No / Not right', 'Yes', 'Thank you', 'Hello'], answer: 0 },
+              { type: 'listen_mc', prompt: 'Tap the word for "What?"', thai: 'อะไรครับ', rtgs: 'à-rai khráp', options: [ { thai: 'อะไรครับ', rtgs: 'à-rai khráp', en: 'What?' }, { thai: 'ที่ไหนครับ', rtgs: 'thîi-nǎi khráp', en: 'Where?' }, { thai: 'ใช่ครับ', rtgs: 'châi khráp', en: 'Yes' }, { thai: 'ขอบคุณครับ', rtgs: 'khɔ̀ɔp-khun khráp', en: 'Thank you' } ], answer: 0 },
+              { type: 'build', prompt: 'Build: "Where is it?"', direction: 'en-th', enPrompt: 'Where is it? (male polite)', tiles: ['อยู่', 'ที่ไหน', 'ครับ', 'อะไร'], answer: ['อยู่', 'ที่ไหน', 'ครับ'], rtgsHint: 'yùu thîi-nǎi khráp' },
+              { type: 'speak', prompt: 'Ask "What is this?" politely', thai: 'นี่อะไรครับ', rtgs: 'nîi à-rai khráp', en: 'What is this? (male)' }
             ]
           }
         ]
@@ -1248,6 +1278,68 @@
               { type: 'read_mc', prompt: 'What does "ผมชอบประเทศไทยมากครับ" mean?', thai: 'ผมชอบประเทศไทยมากครับ', rtgs: 'phǒm chɔ̂ɔp prà-thêet thai mâak khráp', options: ['I really like Thailand', 'I am from Thailand', 'I want to go home', 'I am learning Thai'], answer: 0 },
               { type: 'build', prompt: 'Build: "I am learning Thai"', direction: 'en-th', enPrompt: 'I am studying Thai (male polite)', tiles: ['ผม', 'กำลัง', 'เรียนภาษาไทย', 'ครับ'], answer: ['ผม', 'กำลัง', 'เรียนภาษาไทย', 'ครับ'], rtgsHint: 'phǒm kam-lang rian phaa-sǎa thai khráp' },
               { type: 'speak', prompt: 'Say "I really like Thailand!"', thai: 'ผมชอบประเทศไทยมากครับ', rtgs: 'phǒm chɔ̂ɔp prà-thêet thai mâak khráp', en: 'I really like Thailand (male)' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'unit-11',
+        title: 'Unit 11: Weather, Nature & Seasons',
+        subtitle: 'Talk about the heat, rain, beaches & travel weather',
+        color: '#0284C7',
+        colorDark: '#0369A1',
+        lessons: [
+          {
+            id: 'u11-l1',
+            title: 'Hot, Cold & Rainy',
+            icon: 'sparkle',
+            exercises: [
+              { type: 'read_mc', prompt: 'What does "ร้อนมากครับ" mean?', thai: 'ร้อนมากครับ', rtgs: 'rɔ́ɔn mâak khráp', options: ['It is very hot', 'It is raining', 'It is very cold', 'It is windy'], answer: 0 },
+              { type: 'listen_mc', prompt: 'Tap the weather phrase you hear', thai: 'ฝนตกครับ', rtgs: 'fǒn tòk khráp', options: [ { thai: 'ฝนตกครับ', rtgs: 'fǒn tòk khráp', en: 'It is raining' }, { thai: 'ร้อนมากครับ', rtgs: 'rɔ́ɔn mâak khráp', en: 'Very hot' }, { thai: 'หนาวครับ', rtgs: 'nǎao khráp', en: 'It is cold' }, { thai: 'แดดออกครับ', rtgs: 'dɛ̀ɛt ɔ̀ɔk khráp', en: 'It is sunny' } ], answer: 0 },
+              { type: 'build', prompt: 'Build: "Today is very hot"', direction: 'en-th', enPrompt: 'Today very hot (male polite)', tiles: ['วันนี้', 'ร้อน', 'มาก', 'ครับ'], answer: ['วันนี้', 'ร้อน', 'มาก', 'ครับ'], rtgsHint: 'wan-níi rɔ́ɔn mâak khráp' },
+              { type: 'speak', prompt: 'Say "It is raining" politely', thai: 'ฝนตกครับ', rtgs: 'fǒn tòk khráp', en: 'It is raining (male)' }
+            ]
+          },
+          {
+            id: 'u11-l2',
+            title: 'Beaches & Islands',
+            icon: 'compass',
+            exercises: [
+              { type: 'read_mc', prompt: 'What is "ทะเล"?', thai: 'ทะเล', rtgs: 'thá-lee', options: ['Sea / Beach', 'Mountain', 'City', 'River'], answer: 0 },
+              { type: 'read_mc', prompt: 'What does "เกาะ" mean?', thai: 'เกาะ', rtgs: 'kɔ̀', options: ['Island', 'Forest', 'Waterfall', 'Park'], answer: 0 },
+              { type: 'build', prompt: 'Build: "I want to go to the beach"', direction: 'en-th', enPrompt: 'I want to go to the sea (male polite)', tiles: ['ผม', 'อยากไป', 'ทะเล', 'ครับ'], answer: ['ผม', 'อยากไป', 'ทะเล', 'ครับ'], rtgsHint: 'phǒm yàak pai thá-lee khráp' },
+              { type: 'speak', prompt: 'Say "This island is very beautiful"', thai: 'เกาะนี้สวยมากครับ', rtgs: 'kɔ̀ níi sǔai mâak khráp', en: 'This island is very beautiful (male)' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'unit-12',
+        title: 'Unit 12: Family, Feelings & Small Talk',
+        subtitle: 'Describe how you feel & chat naturally with locals',
+        color: '#0F766E',
+        colorDark: '#115E59',
+        lessons: [
+          {
+            id: 'u12-l1',
+            title: 'How You Feel',
+            icon: 'chat',
+            exercises: [
+              { type: 'read_mc', prompt: 'What does "ผมหิวครับ" mean?', thai: 'ผมหิวครับ', rtgs: 'phǒm hǐu khráp', options: ['I am hungry', 'I am sleepy', 'I am happy', 'I am tired'], answer: 0 },
+              { type: 'listen_mc', prompt: 'Tap the feeling you hear', thai: 'ผมเหนื่อยครับ', rtgs: 'phǒm nùeai khráp', options: [ { thai: 'ผมเหนื่อยครับ', rtgs: 'phǒm nùeai khráp', en: 'I am tired (male)' }, { thai: 'ผมหิวครับ', rtgs: 'phǒm hǐu khráp', en: 'I am hungry (male)' }, { thai: 'ผมดีใจครับ', rtgs: 'phǒm dii-jai khráp', en: 'I am happy (male)' }, { thai: 'ผมง่วงครับ', rtgs: 'phǒm ngûang khráp', en: 'I am sleepy (male)' } ], answer: 0 },
+              { type: 'build', prompt: 'Build: "I am very happy"', direction: 'en-th', enPrompt: 'I am very glad/happy (male polite)', tiles: ['ผม', 'ดีใจ', 'มาก', 'ครับ'], answer: ['ผม', 'ดีใจ', 'มาก', 'ครับ'], rtgsHint: 'phǒm dii-jai mâak khráp' },
+              { type: 'speak', prompt: 'Say "I am hungry" politely', thai: 'ผมหิวครับ', rtgs: 'phǒm hǐu khráp', en: 'I am hungry (male)' }
+            ]
+          },
+          {
+            id: 'u12-l2',
+            title: 'Family & Friends',
+            icon: 'star',
+            exercises: [
+              { type: 'read_mc', prompt: 'What does "ครอบครัว" mean?', thai: 'ครอบครัว', rtgs: 'khrɔ̂ɔp-khrua', options: ['Family', 'Friend', 'Teacher', 'Neighbor'], answer: 0 },
+              { type: 'read_mc', prompt: 'What does "เพื่อน" mean?', thai: 'เพื่อน', rtgs: 'phûean', options: ['Friend', 'Brother', 'Sister', 'Doctor'], answer: 0 },
+              { type: 'build', prompt: 'Build: "This is my friend"', direction: 'en-th', enPrompt: 'This is my friend (male polite)', tiles: ['นี่คือ', 'เพื่อน', 'ของผม', 'ครับ'], answer: ['นี่คือ', 'เพื่อน', 'ของผม', 'ครับ'], rtgsHint: 'nîi khue phûean khɔ̌ɔng phǒm khráp' },
+              { type: 'speak', prompt: 'Say "See you again!" politely', thai: 'แล้วพบกันใหม่ครับ', rtgs: 'lɛ́ɛo phóp kan mài khráp', en: 'See you again! (male)' }
             ]
           }
         ]
