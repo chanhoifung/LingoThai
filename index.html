@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LingoThai — Learn Thai, Have Fun!</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito (rounded friendly Duolingo-style) & Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Nunito"', '"Noto Sans Thai"', 'sans-serif'],
+            thai: ['"Noto Sans Thai"', '"Nunito"', 'sans-serif'],
+          },
+          colors: {
+            duo: {
+              green: '#58CC02',
+              greenDark: '#46A302',
+              greenLight: '#D7FFB8',
+              blue: '#1CB0F6',
+              blueDark: '#1899D6',
+              blueLight: '#DDF4FF',
+              gold: '#FFC800',
+              goldDark: '#E5A400',
+              red: '#FF4B4B',
+              redDark: '#EA2B2B',
+              redLight: '#FFDFE0',
+              purple: '#CE82FF',
+              purpleDark: '#A560E8',
+              orange: '#FF9600',
+              orangeDark: '#CD7900',
+              text: '#3C3C3C',
+              muted: '#777777',
+              border: '#E5E5E5',
+              bg: '#FFFFFF',
+              surface: '#F7F7F7',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      font-family: 'Nunito', 'Noto Sans Thai', sans-serif;
+      color: #3C3C3C;
+      background-color: #FFFFFF;
+      overflow-x: hidden;
+    }
+    .thai-text {
+      font-family: 'Noto Sans Thai', 'Nunito', sans-serif;
+    }
+
+    /* Chunky 3D Duolingo-style Buttons */
+    .btn-3d {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+      position: relative;
+      border-bottom-width: 4px;
+      border-style: solid;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
+    }
+    .btn-3d:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-green {
+      background-color: #58CC02;
+      border-color: #46A302;
+      color: #FFFFFF;
+    }
+    .btn-green:hover:not(:disabled) {
+      background-color: #61E002;
+    }
+
+    .btn-blue {
+      background-color: #1CB0F6;
+      border-color: #1899D6;
+      color: #FFFFFF;
+    }
+    .btn-blue:hover:not(:disabled) {
+      background-color: #2BC0FF;
+    }
+
+    .btn-red {
+      background-color: #FF4B4B;
+      border-color: #EA2B2B;
+      color: #FFFFFF;
+    }
+
+    .btn-white {
+      background-color: #FFFFFF;
+      border-color: #E5E5E5;
+      border-width: 2px;
+      border-bottom-width: 4px;
+      color: #3C3C3C;
+    }
+    .btn-white:hover:not(:disabled) {
+      background-color: #F7F7F7;
+    }
+
+    .btn-gold {
+      background-color: #FFC800;
+      border-color: #E5A400;
+      color: #FFFFFF;
+    }
+
+    .btn-purple {
+      background-color: #CE82FF;
+      border-color: #A560E8;
+      color: #FFFFFF;
+    }
+
+    .btn-node {
+      transition: transform 0.1s ease, border-bottom-width 0.1s ease;
+      border-bottom-width: 7px;
+      border-style: solid;
+    }
+    .btn-node:active:not(:disabled) {
+      transform: translateY(5px);
+      border-bottom-width: 2px;
+    }
+
+    /* Word Bank Tile */
+    .word-tile {
+      background: #FFFFFF;
+      border: 2px solid #E5E5E5;
+      border-bottom-width: 4px;
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+    .word-tile:hover {
+      background-color: #F7F7F7;
+    }
+    .word-tile:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+    .word-tile.used {
+      background: #E5E5E5;
+      border-color: #E5E5E5;
+      color: transparent;
+      pointer-events: none;
+    }
+
+    /* Option Card */
+    .option-card {
+      border: 2px solid #E5E5E5;
+      border-bottom-width: 4px;
+      border-radius: 16px;
+      transition: all 0.1s ease;
+      cursor: pointer;
+      background: #FFFFFF;
+    }
+    .option-card:hover {
+      background: #F7F7F7;
+    }
+    .option-card.selected {
+      border-color: #1CB0F6;
+      background: #DDF4FF;
+      color: #1899D6;
+    }
+    .option-card.correct {
+      border-color: #58CC02;
+      background: #D7FFB8;
+      color: #46A302;
+    }
+    .option-card.wrong {
+      border-color: #FF4B4B;
+      background: #FFDFE0;
+      color: #EA2B2B;
+    }
+
+    /* Feedback Drawer Animation */
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .drawer-enter {
+      animation: slideUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Mascot Bounce */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    /* Pulse ring for mic */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.28); opacity: 0; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+    .mic-pulse::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      background: #1CB0F6;
+      animation: pulseRing 1.4s infinite;
+      z-index: -1;
+    }
+
+    /* Pop animation */
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      70% { transform: scale(1.05); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* Custom Canvas Styling */
+    canvas.tracing-pad {
+      touch-action: none;
+      cursor: crosshair;
+      background-image:
+        linear-gradient(to right, #f0f0f0 1px, transparent 1px),
+        linear-gradient(to bottom, #f0f0f0 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* Scrollbar polish */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F7F7F7; }
+    ::-webkit-scrollbar-thumb { background: #D8D8D8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #BDBDBD; }
+  </style>
+</head>
+<body class="bg-white text-duo-text min-h-screen flex flex-col">
+
+  <!-- ==================== GLOBAL APP CONTAINER ==================== -->
+  <div id="app" class="flex-1 flex flex-col min-h-screen">
+
+    <!-- STICKY TOP STATS BAR -->
+    <header id="top-bar" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-2 border-duo-border px-4 py-2.5 flex items-center justify-between gap-2">
+      <!-- Mobile Brand / Desktop Spacer -->
+      <div class="flex items-center gap-2 lg:hidden">
+        <div id="mobile-mascot" class="w-8 h-8"></div>
+        <span class="font-black text-xl text-duo-green tracking-tight">LingoThai</span>
+      </div>
+
+      <!-- Thai Flag Badge -->
+      <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 border-duo-border bg-white font-extrabold text-sm">
+        <svg class="w-6 h-4 rounded-sm shadow-sm" viewBox="0 0 900 600">
+          <rect width="900" height="600" fill="#A51931"/>
+          <rect y="100" width="900" height="400" fill="#F4F5F8"/>
+          <rect y="200" width="900" height="200" fill="#2D2A4A"/>
+        </svg>
+        <span class="text-duo-text">Thai</span>
+      </div>
+
+      <!-- Right Stats -->
+      <div class="flex items-center gap-2 sm:gap-4 ml-auto">
+        <!-- Romanization Toggle Pill -->
+        <button id="toggle-roman-btn" onclick="toggleRomanization()" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-duo-border text-xs font-extrabold transition hover:bg-duo-surface" title="Toggle RTGS Transliteration">
+          <span class="text-duo-blue">ก</span>
+          <span id="roman-status-label">RTGS: ON</span>
+        </button>
+
+        <!-- Streak -->
+        <div class="flex items-center gap-1.5 px-2 py-1 rounded-xl hover:bg-duo-surface transition cursor-default" title="Daily Streak">
+          <svg class="w-6 h-6 text-duo-orange" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2c.5 3.5-1.5 6-1.5 6s3.5-.5 4.5 3c.3-1.2.5-2.5.5-2.5S19 11 19 15a7 7 0 1 1-14 0c0-3.2 2.2-6 4-8.5.4-.5 1.8-2.8 3-4.5z"/>
+          </svg>
+          <span id="stat-streak" class="font-extrabold text-duo-orange text-sm sm:text-base">3</span>
+        </div>
+
+        <!-- Gems -->
+        <div class="flex items-center gap-1.5 px-2 py-1 rounded-xl hover:bg-duo-surface transition cursor-default" title="Gems / Lingots">
+          <svg class="w-6 h-6 text-duo-blue" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L4 9l8 13 8-13-8-7zm0 3.2L16.5 9 12 16.5 7.5 9 12 5.2z"/>
+          </svg>
+          <span id="stat-gems" class="font-extrabold text-duo-blue text-sm sm:text-base">450</span>
+        </div>
+
+        <!-- XP -->
+        <div class="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-xl hover:bg-duo-surface transition cursor-default" title="Total XP">
+          <svg class="w-6 h-6 text-duo-gold" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
+          </svg>
+          <span id="stat-xp" class="font-extrabold text-duo-goldDark text-sm sm:text-base">120</span>
+        </div>
+
+        <!-- Hearts -->
+        <button onclick="openRefillModal()" class="flex items-center gap-1.5 px-2 py-1 rounded-xl hover:bg-duo-redLight/40 transition" title="Hearts (Click to refill)">
+          <svg class="w-6 h-6 text-duo-red" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+          <span id="stat-hearts" class="font-extrabold text-duo-red text-sm sm:text-base">5</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN BODY: SIDEBAR + CONTENT -->
+    <div class="flex flex-1">
+
+      <!-- DESKTOP LEFT SIDEBAR -->
+      <aside class="hidden lg:flex flex-col w-64 shrink-0 border-r-2 border-duo-border p-5 sticky top-[60px] h-[calc(100vh-60px)] bg-white">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3 px-2 mb-8">
+          <div id="desktop-mascot" class="w-11 h-11 animate-float"></div>
+          <div>
+            <div class="font-black text-2xl text-duo-green leading-none tracking-tight">LingoThai</div>
+            <div class="text-xs font-bold text-duo-muted mt-0.5">ภาษาไทยง่ายๆ</div>
+          </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="flex flex-col gap-2.5 flex-1">
+          <button data-nav="learn" onclick="switchTab('learn')" class="nav-btn flex items-center gap-4 px-4 py-3 rounded-2xl font-extrabold text-sm tracking-wider uppercase transition border-2 border-transparent">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 3l9 7h-3v9h-5v-6h-2v6H6v-9H3l9-7z"/>
+            </svg>
+            Learn
+          </button>
+
+          <button data-nav="script" onclick="switchTab('script')" class="nav-btn flex items-center gap-4 px-4 py-3 rounded-2xl font-extrabold text-sm tracking-wider uppercase transition border-2 border-transparent">
+            <span class="w-7 h-7 flex items-center justify-center rounded-lg bg-duo-blue/15 text-duo-blue font-thai text-xl font-black">ก</span>
+            Script
+          </button>
+
+          <button data-nav="practice" onclick="switchTab('practice')" class="nav-btn flex items-center gap-4 px-4 py-3 rounded-2xl font-extrabold text-sm tracking-wider uppercase transition border-2 border-transparent">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+            </svg>
+            Practice Hub
+          </button>
+        </nav>
+
+        <!-- Daily Goal Card -->
+        <div class="p-4 rounded-2xl border-2 border-duo-border bg-duo-surface/60">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-duo-muted">Daily Goal</span>
+            <span id="sidebar-goal-text" class="text-xs font-extrabold text-duo-green">20 / 50 XP</span>
+          </div>
+          <div class="w-full h-3 bg-duo-border rounded-full overflow-hidden">
+            <div id="sidebar-goal-bar" class="h-full bg-duo-gold rounded-full transition-all duration-500" style="width: 40%;"></div>
+          </div>
+          <div class="text-[11px] font-bold text-duo-muted mt-2">Keep going! สู้ๆ (sûu sûu!)</div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT AREA -->
+      <main class="flex-1 pb-24 lg:pb-12 px-4 sm:px-6 pt-6 max-w-4xl mx-auto w-full">
+
+        <!-- ==================== TAB 1: LEARN (WINDING PATH) ==================== -->
+        <section id="tab-learn" class="space-y-10">
+          <!-- Welcome Banner -->
+          <div class="bg-gradient-to-r from-duo-green to-[#6BE00C] rounded-3xl p-5 sm:p-6 text-white shadow-sm border-b-4 border-duo-greenDark flex items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-widest opacity-90">Sawàtdii! สวัสดี!</div>
+              <h1 class="text-2xl sm:text-3xl font-black mt-1">Ready to master Thai?</h1>
+              <p class="text-sm font-bold opacity-95 mt-1">Read, write, listen & speak across interactive bite-sized lessons.</p>
+            </div>
+            <div class="hidden sm:block w-20 h-20 shrink-0" id="banner-mascot"></div>
+          </div>
+
+          <!-- Units container injected by JS -->
+          <div id="units-container" class="space-y-12"></div>
+        </section>
+
+        <!-- ==================== TAB 2: SCRIPT REFERENCE ==================== -->
+        <section id="tab-script" class="hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-black text-duo-text">Thai Script & Alphabet</h1>
+              <p class="text-sm font-bold text-duo-muted mt-1">Tap any card to hear its pronunciation and practice tracing it.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="filterScript('all')" class="script-filter-btn px-3.5 py-2 rounded-xl font-extrabold text-xs uppercase border-2 border-duo-blue bg-duo-blueLight text-duo-blue" data-filter="all">All</button>
+              <button onclick="filterScript('Mid')" class="script-filter-btn px-3.5 py-2 rounded-xl font-extrabold text-xs uppercase border-2 border-duo-border bg-white text-duo-muted" data-filter="Mid">Mid Class</button>
+              <button onclick="filterScript('High')" class="script-filter-btn px-3.5 py-2 rounded-xl font-extrabold text-xs uppercase border-2 border-duo-border bg-white text-duo-muted" data-filter="High">High Class</button>
+              <button onclick="filterScript('Low')" class="script-filter-btn px-3.5 py-2 rounded-xl font-extrabold text-xs uppercase border-2 border-duo-border bg-white text-duo-muted" data-filter="Low">Low Class</button>
+            </div>
+          </div>
+
+          <h2 class="text-lg font-black text-duo-text pt-2">Common Consonants (พยัญชนะ)</h2>
+          <div id="consonants-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5"></div>
+
+          <h2 class="text-lg font-black text-duo-text pt-4">Essential Vowels (สระ)</h2>
+          <div id="vowels-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5"></div>
+        </section>
+
+        <!-- ==================== TAB 3: PRACTICE HUB ==================== -->
+        <section id="tab-practice" class="hidden space-y-6">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-black text-duo-text">Practice Hub</h1>
+            <p class="text-sm font-bold text-duo-muted mt-1">Sharpen each of the 4 core Thai skills anytime without losing hearts.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Read Drill -->
+            <div onclick="startSkillDrill('read')" class="btn-3d btn-white rounded-3xl p-5 flex items-center gap-4 cursor-pointer text-left">
+              <div class="w-16 h-16 rounded-2xl bg-duo-greenLight flex items-center justify-center shrink-0">
+                <svg class="w-9 h-9 text-duo-green" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
+              </div>
+              <div>
+                <div class="font-black text-lg text-duo-text">Read Practice</div>
+                <div class="text-xs font-bold text-duo-muted mt-0.5">Thai script recognition & word-bank sentence building.</div>
+                <div class="text-xs font-extrabold text-duo-green mt-2 uppercase">+15 XP</div>
+              </div>
+            </div>
+
+            <!-- Listen Drill -->
+            <div onclick="startSkillDrill('listen')" class="btn-3d btn-white rounded-3xl p-5 flex items-center gap-4 cursor-pointer text-left">
+              <div class="w-16 h-16 rounded-2xl bg-duo-blueLight flex items-center justify-center shrink-0">
+                <svg class="w-9 h-9 text-duo-blue" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+              </div>
+              <div>
+                <div class="font-black text-lg text-duo-text">Listen Practice</div>
+                <div class="text-xs font-bold text-duo-muted mt-0.5">Train your ear with normal & slow native Thai audio.</div>
+                <div class="text-xs font-extrabold text-duo-blue mt-2 uppercase">+15 XP</div>
+              </div>
+            </div>
+
+            <!-- Speak Drill -->
+            <div onclick="startSkillDrill('speak')" class="btn-3d btn-white rounded-3xl p-5 flex items-center gap-4 cursor-pointer text-left">
+              <div class="w-16 h-16 rounded-2xl bg-purple-100 flex items-center justify-center shrink-0">
+                <svg class="w-9 h-9 text-duo-purpleDark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
+              </div>
+              <div>
+                <div class="font-black text-lg text-duo-text">Speak Practice</div>
+                <div class="text-xs font-bold text-duo-muted mt-0.5">Pronounce everyday Thai phrases with mic feedback.</div>
+                <div class="text-xs font-extrabold text-duo-purpleDark mt-2 uppercase">+15 XP</div>
+              </div>
+            </div>
+
+            <!-- Write Drill -->
+            <div onclick="startSkillDrill('write')" class="btn-3d btn-white rounded-3xl p-5 flex items-center gap-4 cursor-pointer text-left">
+              <div class="w-16 h-16 rounded-2xl bg-amber-100 flex items-center justify-center shrink-0">
+                <svg class="w-9 h-9 text-duo-orange" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+              </div>
+              <div>
+                <div class="font-black text-lg text-duo-text">Write Practice</div>
+                <div class="text-xs font-bold text-duo-muted mt-0.5">Trace Thai consonants with stroke guides on canvas.</div>
+                <div class="text-xs font-extrabold text-duo-orange mt-2 uppercase">+15 XP</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Settings Card -->
+          <div class="p-5 rounded-3xl border-2 border-duo-border bg-duo-surface/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="font-black text-duo-text">Learning Preferences</div>
+              <div class="text-xs font-bold text-duo-muted mt-0.5">Toggle RTGS transliteration or reset your local progress.</div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="toggleRomanization()" class="btn-3d btn-blue px-4 py-2 rounded-xl font-extrabold text-xs uppercase">Toggle RTGS</button>
+              <button onclick="resetProgressConfirm()" class="btn-3d btn-white px-4 py-2 rounded-xl font-extrabold text-xs uppercase text-duo-red">Reset Progress</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t-2 border-duo-border z-30 flex items-center justify-around py-2 px-2">
+      <button data-nav="learn" onclick="switchTab('learn')" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl font-extrabold text-[11px] uppercase">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 7h-3v9h-5v-6h-2v6H6v-9H3l9-7z"/></svg>
+        Learn
+      </button>
+      <button data-nav="script" onclick="switchTab('script')" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl font-extrabold text-[11px] uppercase">
+        <span class="w-6 h-6 flex items-center justify-center font-thai text-xl font-black leading-none">ก</span>
+        Script
+      </button>
+      <button data-nav="practice" onclick="switchTab('practice')" class="nav-btn-mobile flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl font-extrabold text-[11px] uppercase">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+        Practice
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== FULLSCREEN INTERACTIVE LESSON PLAYER ==================== -->
+  <div id="lesson-modal" class="fixed inset-0 z-50 bg-white hidden flex-col">
+    <!-- Top Progress Header -->
+    <div class="px-4 sm:px-8 py-4 flex items-center gap-4 max-w-4xl w-full mx-auto">
+      <button onclick="exitLesson()" class="p-2 rounded-xl hover:bg-duo-surface text-duo-muted transition" title="Exit Lesson">
+        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+      <div class="flex-1 h-4 bg-duo-border rounded-full overflow-hidden">
+        <div id="lesson-progress-bar" class="h-full bg-duo-green rounded-full transition-all duration-300 relative" style="width: 10%;">
+          <div class="absolute top-1 left-2 right-2 h-1 bg-white/30 rounded-full"></div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 font-extrabold text-duo-red">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <span id="lesson-hearts">5</span>
+      </div>
+    </div>
+
+    <!-- Dynamic Exercise Body -->
+    <div id="lesson-body" class="flex-1 overflow-y-auto px-4 sm:px-8 pb-44 pt-2 max-w-2xl w-full mx-auto flex flex-col justify-center">
+      <!-- Exercise rendered here -->
+    </div>
+
+    <!-- Bottom Action / Feedback Footer -->
+    <div id="lesson-footer" class="fixed bottom-0 inset-x-0 border-t-2 border-duo-border bg-white px-4 sm:px-8 py-4 sm:py-6 transition-colors duration-200">
+      <div class="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div id="feedback-content" class="hidden w-full sm:w-auto flex items-center gap-3">
+          <div id="feedback-icon" class="w-12 h-12 rounded-full bg-white flex items-center justify-center shrink-0 shadow-sm"></div>
+          <div>
+            <div id="feedback-title" class="font-black text-xl leading-tight">Nicely done!</div>
+            <div id="feedback-sub" class="text-sm font-bold opacity-90"></div>
+          </div>
+        </div>
+
+        <button id="lesson-skip-btn" onclick="skipExercise()" class="btn-3d btn-white px-6 py-3 rounded-2xl font-extrabold uppercase text-sm tracking-wider w-full sm:w-auto">
+          Skip
+        </button>
+
+        <button id="lesson-action-btn" onclick="handleLessonAction()" disabled class="btn-3d btn-green px-8 py-3.5 rounded-2xl font-extrabold uppercase text-sm tracking-wider w-full sm:w-auto sm:min-w-[160px]">
+          Check
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPT QUICK TRACE MODAL ==================== -->
+  <div id="trace-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-2 border-duo-border max-w-sm w-full p-5 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <div class="text-xs font-extrabold uppercase text-duo-blue tracking-wider">Quick Practice</div>
+          <div id="trace-modal-title" class="font-black text-xl text-duo-text">ก — kɔɔ kài</div>
+        </div>
+        <button onclick="closeTraceModal()" class="p-2 rounded-xl hover:bg-duo-surface text-duo-muted">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="relative rounded-2xl border-2 border-duo-border overflow-hidden bg-white">
+        <canvas id="quick-trace-canvas" class="tracing-pad w-full h-64 block"></canvas>
+      </div>
+      <div class="flex items-center justify-between gap-2 mt-4">
+        <button onclick="clearQuickCanvas()" class="btn-3d btn-white flex-1 py-2.5 rounded-xl font-extrabold text-xs uppercase">Clear</button>
+        <button id="trace-modal-speak-btn" class="btn-3d btn-blue flex-1 py-2.5 rounded-xl font-extrabold text-xs uppercase">Listen</button>
+        <button onclick="closeTraceModal()" class="btn-3d btn-green flex-1 py-2.5 rounded-xl font-extrabold text-xs uppercase">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== REFILL HEARTS MODAL ==================== -->
+  <div id="refill-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-2 border-duo-border max-w-sm w-full p-6 text-center shadow-2xl animate-pop">
+      <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-duo-redLight flex items-center justify-center">
+        <svg class="w-10 h-10 text-duo-red" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      </div>
+      <h3 class="font-black text-2xl text-duo-text">Hearts Refill</h3>
+      <p class="text-sm font-bold text-duo-muted mt-1">You currently have <span id="refill-hearts-count" class="text-duo-red">5</span> / 5 hearts.</p>
+      <div class="space-y-2.5 mt-5">
+        <button onclick="refillHeartsFree()" class="btn-3d btn-green w-full py-3 rounded-2xl font-extrabold text-sm uppercase">Refill Full Hearts (Free)</button>
+        <button onclick="closeRefillModal()" class="btn-3d btn-white w-full py-3 rounded-2xl font-extrabold text-sm uppercase">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] hidden px-5 py-2.5 rounded-2xl bg-duo-text text-white font-extrabold text-sm shadow-lg pointer-events-none"></div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. MASCOT SVG (Cute stylized green owl-elephant inspired "LingoThai")
+    // =========================================================================
+    const MASCOT_SVG = `
+      <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm" xmlns="http://www.w3.org/2000/svg">
+        <!-- Elephant Ears -->
+        <ellipse cx="22" cy="56" rx="18" ry="22" fill="#46A302"/>
+        <ellipse cx="24" cy="56" rx="11" ry="14" fill="#89E219"/>
+        <ellipse cx="98" cy="56" rx="18" ry="22" fill="#46A302"/>
+        <ellipse cx="96" cy="56" rx="11" ry="14" fill="#89E219"/>
+        <!-- Body/Head -->
+        <rect x="24" y="22" width="72" height="76" rx="36" fill="#58CC02"/>
+        <!-- Owl Brow Tufts -->
+        <path d="M34 32 L26 16 L46 25 Z" fill="#58CC02"/>
+        <path d="M86 32 L94 16 L74 25 Z" fill="#58CC02"/>
+        <!-- Belly Patch -->
+        <ellipse cx="60" cy="82" rx="22" ry="13" fill="#D7FFB8"/>
+        <!-- Eye Sockets -->
+        <circle cx="44" cy="52" r="15" fill="#FFFFFF"/>
+        <circle cx="76" cy="52" r="15" fill="#FFFFFF"/>
+        <!-- Pupils -->
+        <circle cx="46" cy="52" r="7.5" fill="#3C3C3C"/>
+        <circle cx="74" cy="52" r="7.5" fill="#3C3C3C"/>
+        <circle cx="48.5" cy="49" r="2.6" fill="#FFFFFF"/>
+        <circle cx="76.5" cy="49" r="2.6" fill="#FFFFFF"/>
+        <!-- Cute Elephant Trunk / Beak hybrid -->
+        <path d="M52 60 C52 72, 54 80, 62 80 C68 80, 68 74, 65 73 C62 72, 62 67, 68 60 Z" fill="#FFC800" stroke="#E5A400" stroke-width="2" stroke-linejoin="round"/>
+        <!-- Rosy Cheeks -->
+        <ellipse cx="32" cy="68" rx="6" ry="3.5" fill="#FF86D0" opacity="0.55"/>
+        <ellipse cx="88" cy="68" rx="6" ry="3.5" fill="#FF86D0" opacity="0.55"/>
+      </svg>
+    `;
+
+    // Inject mascot icons
+    document.getElementById('mobile-mascot').innerHTML = MASCOT_SVG;
+    document.getElementById('desktop-mascot').innerHTML = MASCOT_SVG;
+    document.getElementById('banner-mascot').innerHTML = MASCOT_SVG;
+
+    // =========================================================================
+    // 2. WEB AUDIO API SOUND EFFECTS (No external audio files)
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      return audioCtx;
+    }
+
+    function playChime(type = 'correct') {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.start(now);
+          osc.stop(now + 0.38);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(145, now + 0.25);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else if (type === 'complete') {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.frequency.setValueAtTime(freq, now + i * 0.1);
+            g.gain.setValueAtTime(0.16, now + i * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+            o.start(now + i * 0.1);
+            o.stop(now + i * 0.1 + 0.35);
+          });
+        }
+      } catch (e) { /* Ignore audio errors */ }
+    }
+
+    // =========================================================================
+    // 3. THAI SPEECH SYNTHESIS (TTS)
+    // =========================================================================
+    function speakThai(text, slow = false) {
+      if (!('speechSynthesis' in window)) {
+        showToast(`Audio unavailable — Thai: "${text}"`);
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'th-TH';
+      utter.rate = slow ? 0.58 : 0.92;
+      utter.pitch = 1.05;
+
+      const voices = window.speechSynthesis.getVoices();
+      const thaiVoice = voices.find(v => v.lang.toLowerCase().includes('th'));
+      if (thaiVoice) utter.voice = thaiVoice;
+
+      utter.onerror = () => {
+        showToast(`Playing simulation: "${text}"`);
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    // =========================================================================
+    // 4. CURRICULUM DATA (3 Units, 4 Skills, Thai Script Reference)
+    // =========================================================================
+    const UNITS = [
+      {
+        id: 'unit-1',
+        title: 'Unit 1: Basics & Greetings',
+        subtitle: 'Say hello, thank you, yes/no & polite phrases',
+        color: '#58CC02',
+        colorDark: '#46A302',
+        lessons: [
+          {
+            id: 'u1-l1',
+            title: 'Say Hello',
+            icon: 'wave',
+            exercises: [
+              {
+                type: 'read_mc',
+                prompt: 'What does this Thai greeting mean?',
+                thai: 'สวัสดี',
+                rtgs: 'sà-wàt-dii',
+                options: ['Hello / Goodbye', 'Thank you', 'Delicious', 'How much?'],
+                answer: 0
+              },
+              {
+                type: 'listen_mc',
+                prompt: 'Tap what you hear',
+                thai: 'ขอบคุณ',
+                rtgs: 'khɔ̀ɔp-khun',
+                options: [
+                  { thai: 'ขอบคุณ', rtgs: 'khɔ̀ɔp-khun', en: 'Thank you' },
+                  { thai: 'สวัสดี', rtgs: 'sà-wàt-dii', en: 'Hello' },
+                  { thai: 'ใช่', rtgs: 'châi', en: 'Yes' },
+                  { thai: 'ไม่', rtgs: 'mâi', en: 'No' }
+                ],
+                answer: 0
+              },
+              {
+                type: 'speak',
+                prompt: 'Say "Hello" in Thai',
+                thai: 'สวัสดี',
+                rtgs: 'sà-wàt-dii',
+                en: 'Hello'
+              },
+              {
+                type: 'build',
+                prompt: 'Translate to Thai: "Thank you"',
+                direction: 'en-th',
+                enPrompt: 'Thank you',
+                tiles: ['ขอบคุณ', 'สวัสดี', 'ใช่', 'ไม่'],
+                answer: ['ขอบคุณ'],
+                rtgsHint: 'khɔ̀ɔp-khun'
+              }
+            ]
+          },
+          {
+            id: 'u1-l2',
+            title: 'Yes & No',
+            icon: 'chat',
+            exercises: [
+              {
+                type: 'read_mc',
+                prompt: 'How do you say "Yes" in Thai?',
+                thai: 'ใช่',
+                rtgs: 'châi',
+                options: ['No', 'Yes', 'Water', 'Coffee'],
+                answer: 1
+              },
+              {
+                type: 'listen_mc',
+                prompt: 'Listen and choose the matching word',
+                thai: 'ไม่',
+                rtgs: 'mâi',
+                options: [
+                  { thai: 'ใช่', rtgs: 'châi', en: 'Yes' },
+                  { thai: 'ไม่', rtgs: 'mâi', en: 'No' },
+                  { thai: 'หนึ่ง', rtgs: 'nùeng', en: 'One' },
+                  { thai: 'อร่อย', rtgs: 'à-rɔ̀i', en: 'Delicious' }
+                ],
+                answer: 1
+              },
+              {
+                type: 'build',
+                prompt: 'Build the phrase: "How are you?"',
+                direction: 'en-th',
+                enPrompt: 'How are you?',
+                tiles: ['สบายดี', 'ไหม', 'ไม่', 'กาแฟ'],
+                answer: ['สบายดี', 'ไหม'],
+                rtgsHint: 'sà-baai-dii mǎi'
+              }
+            ]
+          },
+          {
+            id: 'u1-l3',
+            title: 'Nice to Meet You',
+            icon: 'star',
+            exercises: [
+              {
+                type: 'read_mc',
+                prompt: 'Translate this phrase',
+                thai: 'ยินดีที่ได้รู้จัก',
+                rtgs: 'yin-dii thîi dâi rúu-jàk',
+                options: ['Nice to meet you', 'See you later', 'Excuse me', 'How much?'],
+                answer: 0
+              },
+              {
+                type: 'speak',
+                prompt: 'Practice saying this polite phrase',
+                thai: 'สบายดีไหม',
+                rtgs: 'sà-baai-dii mǎi',
+                en: 'How are you?'
+              },
+              {
+                type: 'write',
+                prompt: 'Trace the consonant "ส" (sɔ̌ɔ sǔea — as in สวัสดี)',
+                char: 'ส',
+                rtgs: 'sɔ̌ɔ sǔea',
+                meaning: 'Tiger (s sound)'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'unit-2',
+        title: 'Unit 2: Thai Script Foundations',
+        subtitle: 'Master core consonants ก, ข, ค, ง, อ, ส, ม, น & vowels',
+        color: '#1CB0F6',
+        colorDark: '#1899D6',
+        lessons: [
+          {
+            id: 'u2-l1',
+            title: 'ก, ข & ค',
+            icon: 'book',
+            exercises: [
+              {
+                type: 'write',
+                prompt: 'Trace the first Thai consonant "ก" (kɔɔ kài)',
+                char: 'ก',
+                rtgs: 'kɔɔ kài',
+                meaning: 'Chicken (k/g sound)'
+              },
+              {
+                type: 'read_mc',
+                prompt: 'Which sound does "ก" make?',
+                thai: 'ก',
+                rtgs: 'kɔɔ kài',
+                options: ['k / g', 'ng', 'm', 'n'],
+                answer: 0
+              },
+              {
+                type: 'write',
+                prompt: 'Trace "ข" (khɔ̌ɔ khài — egg)',
+                char: 'ข',
+                rtgs: 'khɔ̌ɔ khài',
+                meaning: 'Egg (kh sound)'
+              }
+            ]
+          },
+          {
+            id: 'u2-l2',
+            title: 'ง, ม & น',
+            icon: 'pen',
+            exercises: [
+              {
+                type: 'write',
+                prompt: 'Trace "ง" (ngɔɔ nguu — snake)',
+                char: 'ง',
+                rtgs: 'ngɔɔ nguu',
+                meaning: 'Snake (ng sound)'
+              },
+              {
+                type: 'listen_mc',
+                prompt: 'Which consonant did you hear?',
+                thai: 'ม ม้า',
+                rtgs: 'mɔɔ máa',
+                options: [
+                  { thai: 'ม', rtgs: 'mɔɔ', en: 'm (horse)' },
+                  { thai: 'น', rtgs: 'nɔɔ', en: 'n (mouse)' },
+                  { thai: 'ง', rtgs: 'ngɔɔ', en: 'ng (snake)' },
+                  { thai: 'อ', rtgs: 'ɔɔ', en: 'silent/a (basin)' }
+                ],
+                answer: 0
+              },
+              {
+                type: 'write',
+                prompt: 'Trace "ม" (mɔɔ máa — horse)',
+                char: 'ม',
+                rtgs: 'mɔɔ máa',
+                meaning: 'Horse (m sound)'
+              }
+            ]
+          },
+          {
+            id: 'u2-l3',
+            title: 'Vowels -า & เ-',
+            icon: 'sparkle',
+            exercises: [
+              {
+                type: 'read_mc',
+                prompt: 'What vowel sound does "-า" add after a consonant?',
+                thai: 'กา',
+                rtgs: 'kaa',
+                options: ['long "aa" sound', 'short "i" sound', '"o" sound', '"u" sound'],
+                answer: 0
+              },
+              {
+                type: 'read_mc',
+                prompt: 'Where is the Thai vowel "เ-" (ee) written?',
+                thai: 'เก',
+                rtgs: 'kee',
+                options: ['Before (left of) the consonant', 'Below the consonant', 'Above the consonant', 'After the consonant'],
+                answer: 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'unit-3',
+        title: 'Unit 3: Numbers & Ordering',
+        subtitle: 'Count 1-3, order drinks, ask "how much?" & say delicious',
+        color: '#CE82FF',
+        colorDark: '#A560E8',
+        lessons: [
+          {
+            id: 'u3-l1',
+            title: 'Numbers 1–3',
+            icon: 'hash',
+            exercises: [
+              {
+                type: 'listen_mc',
+                prompt: 'Tap the number you hear',
+                thai: 'หนึ่ง',
+                rtgs: 'nùeng',
+                options: [
+                  { thai: 'หนึ่ง', rtgs: 'nùeng', en: 'One (1)' },
+                  { thai: 'สอง', rtgs: 'sɔ̌ɔng', en: 'Two (2)' },
+                  { thai: 'สาม', rtgs: 'sǎam', en: 'Three (3)' },
+                  { thai: 'น้ำ', rtgs: 'náam', en: 'Water' }
+                ],
+                answer: 0
+              },
+              {
+                type: 'build',
+                prompt: 'Put the numbers 1, 2, 3 in order',
+                direction: 'en-th',
+                enPrompt: 'One, Two, Three',
+                tiles: ['สอง', 'สาม', 'หนึ่ง', 'กาแฟ'],
+                answer: ['หนึ่ง', 'สอง', 'สาม'],
+                rtgsHint: 'nùeng · sɔ̌ɔng · sǎam'
+              }
+            ]
+          },
+          {
+            id: 'u3-l2',
+            title: 'Food & Drinks',
+            icon: 'coffee',
+            exercises: [
+              {
+                type: 'read_mc',
+                prompt: 'What does "กาแฟ" mean?',
+                thai: 'กาแฟ',
+                rtgs: 'kaa-fɛɛ',
+                options: ['Coffee', 'Water', 'Tea', 'Ice'],
+                answer: 0
+              },
+              {
+                type: 'speak',
+                prompt: 'Say "Delicious!" in Thai',
+                thai: 'อร่อย',
+                rtgs: 'à-rɔ̀i',
+                en: 'Delicious'
+              },
+              {
+                type: 'read_mc',
+                prompt: 'How do you ask "How much is it?"',
+                thai: 'เท่าไหร่',
+                rtgs: 'thâo-rài',
+                options: ['How much?', 'Where is it?', 'Thank you', 'Delicious'],
+                answer: 0
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const CONSONANTS = [
+      { char: 'ก', name: 'ก ไก่', rtgs: 'kɔɔ kài', sound: 'k / g', cls: 'Mid', mean: 'Chicken' },
+      { char: 'ข', name: 'ข ไข่', rtgs: 'khɔ̌ɔ khài', sound: 'kh', cls: 'High', mean: 'Egg' },
+      { char: 'ค', name: 'ค ควาย', rtgs: 'khɔɔ khwaai', sound: 'kh', cls: 'Low', mean: 'Buffalo' },
+      { char: 'ง', name: 'ง งู', rtgs: 'ngɔɔ nguu', sound: 'ng', cls: 'Low', mean: 'Snake' },
+      { char: 'จ', name: 'จ จาน', rtgs: 'jɔɔ jaan', sound: 'j', cls: 'Mid', mean: 'Plate' },
+      { char: 'ช', name: 'ช ช้าง', rtgs: 'chɔɔ cháang', sound: 'ch', cls: 'Low', mean: 'Elephant' },
+      { char: 'ซ', name: 'ซ โซ่', rtgs: 'sɔɔ sôo', sound: 's', cls: 'Low', mean: 'Chain' },
+      { char: 'ด', name: 'ด เด็ก', rtgs: 'dɔɔ dèk', sound: 'd', cls: 'Mid', mean: 'Child' },
+      { char: 'ต', name: 'ต เต่า', rtgs: 'tɔɔ tào', sound: 't', cls: 'Mid', mean: 'Turtle' },
+      { char: 'ท', name: 'ท ทหาร', rtgs: 'thɔɔ thá-hǎan', sound: 'th', cls: 'Low', mean: 'Soldier' },
+      { char: 'น', name: 'น หนู', rtgs: 'nɔɔ nǔu', sound: 'n', cls: 'Low', mean: 'Mouse' },
+      { char: 'บ', name: 'บ ใบไม้', rtgs: 'bɔɔ bai-mái', sound: 'b', cls: 'Mid', mean: 'Leaf' },
+      { char: 'ป', name: 'ป ปลา', rtgs: 'pɔɔ plaa', sound: 'p', cls: 'Mid', mean: 'Fish' },
+      { char: 'ผ', name: 'ผ ผึ้ง', rtgs: 'phɔ̌ɔ phûeng', sound: 'ph', cls: 'High', mean: 'Bee' },
+      { char: 'พ', name: 'พ พาน', rtgs: 'phɔɔ phaan', sound: 'ph', cls: 'Low', mean: 'Tray' },
+      { char: 'ฟ', name: 'ฟ ฟัน', rtgs: 'fɔɔ fan', sound: 'f', cls: 'Low', mean: 'Tooth' },
+      { char: 'ม', name: 'ม ม้า', rtgs: 'mɔɔ máa', sound: 'm', cls: 'Low', mean: 'Horse' },
+      { char: 'ย', name: 'ย ยักษ์', rtgs: 'yɔɔ yák', sound: 'y', cls: 'Low', mean: 'Giant' },
+      { char: 'ร', name: 'ร เรือ', rtgs: 'rɔɔ ruea', sound: 'r', cls: 'Low', mean: 'Boat' },
+      { char: 'ล', name: 'ล ลิง', rtgs: 'lɔɔ ling', sound: 'l', cls: 'Low', mean: 'Monkey' },
+      { char: 'ว', name: 'ว แหวน', rtgs: 'wɔɔ wɛ̌ɛn', sound: 'w', cls: 'Low', mean: 'Ring' },
+      { char: 'ส', name: 'ส เสือ', rtgs: 'sɔ̌ɔ sǔea', sound: 's', cls: 'High', mean: 'Tiger' },
+      { char: 'ห', name: 'ห หีบ', rtgs: 'hɔ̌ɔ hìip', sound: 'h', cls: 'High', mean: 'Chest' },
+      { char: 'อ', name: 'อ อ่าง', rtgs: 'ɔɔ àang', sound: 'silent/a', cls: 'Mid', mean: 'Basin' }
+    ];
+
+    const VOWELS = [
+      { char: '-า', name: 'สระ อา', rtgs: 'sà-rà aa', sound: 'long "aa"', mean: 'e.g. กา (kaa)' },
+      { char: 'เ-', name: 'สระ เอ', rtgs: 'sà-rà ee', sound: 'long "ee"', mean: 'e.g. เก (kee)' },
+      { char: 'แ-', name: 'สระ แอ', rtgs: 'sà-rà ɛɛ', sound: 'long "ae"', mean: 'e.g. แก (kɛɛ)' },
+      { char: 'โ-', name: 'สระ โอ', rtgs: 'sà-rà oo', sound: 'long "oo"', mean: 'e.g. โก (koo)' },
+      { char: 'ไ-', name: 'สระ ไอ', rtgs: 'sà-rà ai', sound: '"ai"', mean: 'e.g. ไก่ (kài)' },
+      { char: '-ี', name: 'สระ อี', rtgs: 'sà-rà ii', sound: 'long "ii"', mean: 'e.g. ดี (dii)' },
+      { char: '-ู', name: 'สระ อู', rtgs: 'sà-rà uu', sound: 'long "uu"', mean: 'e.g. ดู (duu)' },
+      { char: '-ะ', name: 'สระ อะ', rtgs: 'sà-rà a', sound: 'short "a"', mean: 'e.g. จะ (jà)' }
+    ];
+
+    // =========================================================================
+    // 5. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const DEFAULT_STATE = {
+      xp: 120,
+      dailyXp: 20,
+      streak: 3,
+      gems: 450,
+      hearts: 5,
+      showRomanization: true,
+      completedLessons: ['u1-l1']
+    };
+
+    let state = { ...DEFAULT_STATE };
+    try {
+      const saved = localStorage.getItem('lingothai_state_v1');
+      if (saved) state = { ...DEFAULT_STATE, ...JSON.parse(saved) };
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem('lingothai_state_v1', JSON.stringify(state));
+      } catch (e) {}
+      updateStatsUI();
+    }
+
+    function updateStatsUI() {
+      document.getElementById('stat-streak').textContent = state.streak;
+      document.getElementById('stat-gems').textContent = state.gems;
+      document.getElementById('stat-xp').textContent = state.xp;
+      document.getElementById('stat-hearts').textContent = state.hearts;
+      document.getElementById('lesson-hearts').textContent = state.hearts;
+      document.getElementById('refill-hearts-count').textContent = state.hearts;
+
+      const label = document.getElementById('roman-status-label');
+      if (label) label.textContent = `RTGS: ${state.showRomanization ? 'ON' : 'OFF'}`;
+
+      const pct = Math.min(100, Math.round((state.dailyXp / 50) * 100));
+      document.getElementById('sidebar-goal-bar').style.width = `${pct}%`;
+      document.getElementById('sidebar-goal-text').textContent = `${state.dailyXp} / 50 XP`;
+    }
+
+    function toggleRomanization() {
+      state.showRomanization = !state.showRomanization;
+      saveState();
+      showToast(`RTGS transliteration turned ${state.showRomanization ? 'ON' : 'OFF'}`);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function openRefillModal() {
+      document.getElementById('refill-modal').classList.remove('hidden');
+      document.getElementById('refill-modal').classList.add('flex');
+    }
+    function closeRefillModal() {
+      document.getElementById('refill-modal').classList.add('hidden');
+      document.getElementById('refill-modal').classList.remove('flex');
+    }
+    function refillHeartsFree() {
+      state.hearts = 5;
+      saveState();
+      closeRefillModal();
+      showToast('Hearts refilled to 5!');
+    }
+
+    function resetProgressConfirm() {
+      state = { ...DEFAULT_STATE, completedLessons: [] };
+      saveState();
+      renderLearningPath();
+      showToast('Progress reset!');
+    }
+
+    // =========================================================================
+    // 6. TAB NAVIGATION
+    // =========================================================================
+    function switchTab(tabId) {
+      ['learn', 'script', 'practice'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabId);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tabId;
+        btn.classList.toggle('bg-duo-blueLight', active);
+        btn.classList.toggle('border-duo-blue', active);
+        btn.classList.toggle('text-duo-blue', active);
+        btn.classList.toggle('text-duo-muted', !active);
+        btn.classList.toggle('hover:bg-duo-surface', !active);
+      });
+
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const active = btn.dataset.nav === tabId;
+        btn.classList.toggle('text-duo-blue', active);
+        btn.classList.toggle('bg-duo-blueLight/70', active);
+        btn.classList.toggle('text-duo-muted', !active);
+      });
+    }
+
+    // =========================================================================
+    // 7. RENDER WINDING LEARNING PATH
+    // =========================================================================
+    function getNodeIcon(name) {
+      const icons = {
+        wave: '<path d="M12 2a5 5 0 0 1 5 5v5a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5zm0 18a7 7 0 0 0 7-7h2a9 9 0 0 1-18 0h2a7 7 0 0 0 7 7z"/>',
+        chat: '<path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>',
+        star: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
+        book: '<path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/>',
+        pen: '<path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>',
+        sparkle: '<path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/>',
+        hash: '<path d="M10 3L8 21m8-18l-2 18M4 9h16M3 15h16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
+        coffee: '<path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>'
+      };
+      return `<svg class="w-9 h-9" viewBox="0 0 24 24" fill="currentColor">${icons[name] || icons.star}</svg>`;
+    }
+
+    function renderLearningPath() {
+      const container = document.getElementById('units-container');
+      container.innerHTML = '';
+
+      UNITS.forEach((unit, uIdx) => {
+        const unitEl = document.createElement('div');
+        unitEl.className = 'space-y-6';
+
+        // Unit Header Card
+        unitEl.innerHTML = `
+          <div class="rounded-3xl p-5 text-white border-b-4 flex items-center justify-between" style="background-color: ${unit.color}; border-color: ${unit.colorDark};">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-black">${unit.title}</h2>
+              <p class="text-xs sm:text-sm font-bold opacity-95 mt-0.5">${unit.subtitle}</p>
+            </div>
+            <div class="hidden sm:flex items-center gap-1.5 bg-white/20 px-3 py-1.5 rounded-xl text-xs font-extrabold uppercase">
+              ${unit.lessons.length} Lessons
+            </div>
+          </div>
+        `;
+
+        // Winding Node Path
+        const pathWrap = document.createElement('div');
+        pathWrap.className = 'flex flex-col items-center gap-7 py-2 relative';
+
+        const offsets = [0, -56, 0, 56];
+
+        unit.lessons.forEach((lesson, lIdx) => {
+          const isCompleted = state.completedLessons.includes(lesson.id);
+          const xOffset = offsets[lIdx % offsets.length];
+          const nodeColor = isCompleted ? '#FFC800' : unit.color;
+          const nodeDark = isCompleted ? '#E5A400' : unit.colorDark;
+
+          const row = document.createElement('div');
+          row.className = 'flex flex-col items-center relative';
+          row.style.transform = `translateX(${xOffset}px)`;
+
+          row.innerHTML = `
+            <button onclick="startLesson('${lesson.id}')" class="btn-node w-20 h-20 rounded-full flex items-center justify-center text-white shadow-md hover:scale-105 transition" style="background-color: ${nodeColor}; border-color: ${nodeDark};">
+              ${isCompleted ? '<svg class="w-10 h-10" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>' : getNodeIcon(lesson.icon)}
+            </button>
+            <span class="mt-2 px-3 py-1 rounded-xl bg-white border-2 border-duo-border font-extrabold text-xs text-duo-text shadow-sm whitespace-nowrap">${lesson.title}</span>
+          `;
+
+          pathWrap.appendChild(row);
+        });
+
+        unitEl.appendChild(pathWrap);
+        container.appendChild(unitEl);
+      });
+    }
+
+    // =========================================================================
+    // 8. THAI SCRIPT REFERENCE TAB & QUICK TRACE
+    // =========================================================================
+    let currentScriptFilter = 'all';
+
+    function filterScript(cls) {
+      currentScriptFilter = cls;
+      document.querySelectorAll('.script-filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === cls;
+        btn.classList.toggle('border-duo-blue', active);
+        btn.classList.toggle('bg-duo-blueLight', active);
+        btn.classList.toggle('text-duo-blue', active);
+        btn.classList.toggle('border-duo-border', !active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-duo-muted', !active);
+      });
+      renderScriptTab();
+    }
+
+    function renderScriptTab() {
+      const cGrid = document.getElementById('consonants-grid');
+      const vGrid = document.getElementById('vowels-grid');
+
+      const filtered = currentScriptFilter === 'all'
+        ? CONSONANTS
+        : CONSONANTS.filter(c => c.cls === currentScriptFilter);
+
+      cGrid.innerHTML = filtered.map(c => {
+        const badgeColor = c.cls === 'Mid' ? 'bg-duo-greenLight text-duo-greenDark'
+          : c.cls === 'High' ? 'bg-duo-blueLight text-duo-blueDark'
+          : 'bg-purple-100 text-duo-purpleDark';
+        return `
+          <div onclick="openQuickTrace('${c.char}', '${c.name}', '${c.rtgs}')" class="btn-3d btn-white rounded-2xl p-4 flex flex-col items-center text-center cursor-pointer">
+            <span class="self-end text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${badgeColor}">${c.cls}</span>
+            <div class="thai-text text-5xl font-black text-duo-text my-1">${c.char}</div>
+            <div class="thai-text text-sm font-bold text-duo-text">${c.name}</div>
+            <div class="text-xs font-bold text-duo-blue mt-0.5">${c.sound} · ${c.mean}</div>
+          </div>
+        `;
+      }).join('');
+
+      vGrid.innerHTML = VOWELS.map(v => `
+        <div onclick="speakThai('${v.name}')" class="btn-3d btn-white rounded-2xl p-4 flex flex-col items-center text-center cursor-pointer">
+          <div class="thai-text text-4xl font-black text-duo-purpleDark my-2">${v.char}</div>
+          <div class="thai-text text-sm font-bold text-duo-text">${v.name}</div>
+          <div class="text-xs font-bold text-duo-muted mt-0.5">${v.sound}</div>
+          <div class="text-[11px] font-bold text-duo-blue mt-1">${v.mean}</div>
+        </div>
+      `).join('');
+    }
+
+    let quickCanvasCtx = null;
+    let quickDrawing = false;
+    let activeQuickChar = 'ก';
+
+    function openQuickTrace(char, name, rtgs) {
+      activeQuickChar = char;
+      speakThai(name);
+      document.getElementById('trace-modal-title').textContent = `${name} · ${rtgs}`;
+      document.getElementById('trace-modal-speak-btn').onclick = () => speakThai(name);
+      const modal = document.getElementById('trace-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(initQuickCanvas, 40);
+    }
+
+    function closeTraceModal() {
+      const modal = document.getElementById('trace-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function initQuickCanvas() {
+      const canvas = document.getElementById('quick-trace-canvas');
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      quickCanvasCtx = canvas.getContext('2d');
+      drawGhostChar(quickCanvasCtx, canvas.width, canvas.height, activeQuickChar);
+
+      const start = (e) => {
+        quickDrawing = true;
+        const p = getCanvasPos(canvas, e);
+        quickCanvasCtx.beginPath();
+        quickCanvasCtx.moveTo(p.x, p.y);
+      };
+      const move = (e) => {
+        if (!quickDrawing) return;
+        e.preventDefault();
+        const p = getCanvasPos(canvas, e);
+        quickCanvasCtx.lineWidth = 10;
+        quickCanvasCtx.lineCap = 'round';
+        quickCanvasCtx.lineJoin = 'round';
+        quickCanvasCtx.strokeStyle = '#1CB0F6';
+        quickCanvasCtx.lineTo(p.x, p.y);
+        quickCanvasCtx.stroke();
+      };
+      const end = () => { quickDrawing = false; };
+
+      canvas.onmousedown = start;
+      canvas.onmousemove = move;
+      window.onmouseup = end;
+      canvas.ontouchstart = start;
+      canvas.ontouchmove = move;
+      canvas.ontouchend = end;
+    }
+
+    function clearQuickCanvas() {
+      const canvas = document.getElementById('quick-trace-canvas');
+      if (!canvas || !quickCanvasCtx) return;
+      quickCanvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+      drawGhostChar(quickCanvasCtx, canvas.width, canvas.height, activeQuickChar);
+    }
+
+    function getCanvasPos(canvas, e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function drawGhostChar(ctx, w, h, char) {
+      ctx.save();
+      ctx.fillStyle = '#E5E5E5';
+      ctx.font = `900 ${Math.min(w, h) * 0.72}px "Noto Sans Thai", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(char, w / 2, h / 2 + 8);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 9. INTERACTIVE LESSON PLAYER (Read, Write, Listen, Speak)
+    // =========================================================================
+    let currentLesson = null;
+    let currentExercises = [];
+    let exIndex = 0;
+    let selectedAnswer = null;
+    let builtTiles = [];
+    let hasChecked = false;
+    let correctCount = 0;
+    let isDrillMode = false;
+    let traceHasStroke = false;
+    let traceCtx = null;
+
+    function startLesson(lessonId) {
+      let found = null;
+      UNITS.forEach(u => u.lessons.forEach(l => { if (l.id === lessonId) found = l; }));
+      if (!found) return;
+
+      if (state.hearts <= 0) {
+        openRefillModal();
+        return;
+      }
+
+      isDrillMode = false;
+      currentLesson = found;
+      currentExercises = [...found.exercises];
+      exIndex = 0;
+      correctCount = 0;
+      openLessonModal();
+      renderExercise();
+    }
+
+    function startSkillDrill(skill) {
+      const allEx = [];
+      UNITS.forEach(u => u.lessons.forEach(l => l.exercises.forEach(ex => allEx.push(ex))));
+
+      let filtered = [];
+      if (skill === 'read') filtered = allEx.filter(e => e.type === 'read_mc' || e.type === 'build');
+      if (skill === 'listen') filtered = allEx.filter(e => e.type === 'listen_mc');
+      if (skill === 'speak') filtered = allEx.filter(e => e.type === 'speak');
+      if (skill === 'write') filtered = allEx.filter(e => e.type === 'write');
+
+      if (!filtered.length) return;
+      isDrillMode = true;
+      currentLesson = { id: `drill-${skill}`, title: `${skill.toUpperCase()} Practice` };
+      currentExercises = filtered.slice(0, 4);
+      exIndex = 0;
+      correctCount = 0;
+      openLessonModal();
+      renderExercise();
+    }
+
+    function openLessonModal() {
+      const modal = document.getElementById('lesson-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      updateStatsUI();
+    }
+
+    function exitLesson() {
+      const modal = document.getElementById('lesson-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function resetFooter() {
+      const footer = document.getElementById('lesson-footer');
+      footer.className = 'fixed bottom-0 inset-x-0 border-t-2 border-duo-border bg-white px-4 sm:px-8 py-4 sm:py-6 transition-colors duration-200';
+      document.getElementById('feedback-content').classList.add('hidden');
+      document.getElementById('lesson-skip-btn').classList.remove('hidden');
+      const actionBtn = document.getElementById('lesson-action-btn');
+      actionBtn.textContent = 'Check';
+      actionBtn.disabled = true;
+      actionBtn.className = 'btn-3d btn-green px-8 py-3.5 rounded-2xl font-extrabold uppercase text-sm tracking-wider w-full sm:w-auto sm:min-w-[160px]';
+    }
+
+    function renderExercise() {
+      hasChecked = false;
+      selectedAnswer = null;
+      builtTiles = [];
+      traceHasStroke = false;
+      resetFooter();
+
+      const progress = Math.round(((exIndex) / currentExercises.length) * 100);
+      document.getElementById('lesson-progress-bar').style.width = `${Math.max(8, progress)}%`;
+
+      const ex = currentExercises[exIndex];
+      const body = document.getElementById('lesson-body');
+
+      if (ex.type === 'read_mc') {
+        body.innerHTML = `
+          <div class="animate-pop space-y-6">
+            <h2 class="text-2xl sm:text-3xl font-black text-duo-text">${ex.prompt}</h2>
+            <div class="flex items-center gap-4 p-5 rounded-3xl border-2 border-duo-border bg-duo-surface/50">
+              <button onclick="speakThai('${ex.thai}')" class="btn-3d btn-blue w-14 h-14 rounded-2xl flex items-center justify-center shrink-0">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+              </button>
+              <div>
+                <div class="thai-text text-3xl sm:text-4xl font-black text-duo-text">${ex.thai}</div>
+                ${state.showRomanization ? `<div class="text-sm font-bold text-duo-blue mt-1">${ex.rtgs}</div>` : ''}
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              ${ex.options.map((opt, idx) => `
+                <button onclick="selectOption(${idx})" data-opt="${idx}" class="option-card p-4 text-left font-extrabold text-base flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-lg border-2 border-duo-border flex items-center justify-center text-xs text-duo-muted">${idx + 1}</span>
+                  <span>${opt}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (ex.type === 'listen_mc') {
+        body.innerHTML = `
+          <div class="animate-pop space-y-6">
+            <h2 class="text-2xl sm:text-3xl font-black text-duo-text">${ex.prompt}</h2>
+            <div class="flex items-center justify-center gap-4 py-4">
+              <button onclick="speakThai('${ex.thai}', false)" class="btn-3d btn-blue w-28 h-28 rounded-3xl flex flex-col items-center justify-center gap-1 shadow-md">
+                <svg class="w-12 h-12" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                <span class="text-xs font-black uppercase">Play</span>
+              </button>
+              <button onclick="speakThai('${ex.thai}', true)" class="btn-3d btn-white w-20 h-20 rounded-2xl flex flex-col items-center justify-center gap-1 text-duo-blue">
+                <span class="text-2xl">🐢</span>
+                <span class="text-[11px] font-black uppercase">Slow</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              ${ex.options.map((opt, idx) => `
+                <button onclick="selectOption(${idx})" data-opt="${idx}" class="option-card p-4 text-left flex flex-col">
+                  <span class="thai-text font-black text-xl">${opt.thai}</span>
+                  ${state.showRomanization ? `<span class="text-xs font-bold text-duo-blue">${opt.rtgs}</span>` : ''}
+                  <span class="text-xs font-bold text-duo-muted mt-0.5">${opt.en}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        setTimeout(() => speakThai(ex.thai, false), 300);
+      } else if (ex.type === 'build') {
+        body.innerHTML = `
+          <div class="animate-pop space-y-6">
+            <h2 class="text-2xl sm:text-3xl font-black text-duo-text">${ex.prompt}</h2>
+            <div class="p-4 rounded-2xl bg-duo-blueLight/60 border-2 border-duo-blue/30 flex items-center justify-between">
+              <div class="font-black text-xl text-duo-text">"${ex.enPrompt}"</div>
+              ${state.showRomanization ? `<span class="text-xs font-extrabold text-duo-blue">Hint: ${ex.rtgsHint}</span>` : ''}
+            </div>
+            <div id="answer-tray" class="min-h-[68px] p-3 rounded-2xl border-y-2 border-duo-border flex flex-wrap gap-2 items-center bg-duo-surface/40">
+              <span class="text-xs font-bold text-duo-muted">Tap tiles below to assemble...</span>
+            </div>
+            <div id="tile-bank" class="flex flex-wrap gap-2.5 justify-center pt-2">
+              ${ex.tiles.map((t, idx) => `
+                <button onclick="toggleTile(${idx}, '${t}')" id="bank-tile-${idx}" class="word-tile thai-text text-xl">${t}</button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (ex.type === 'speak') {
+        body.innerHTML = `
+          <div class="animate-pop space-y-6 text-center">
+            <h2 class="text-2xl sm:text-3xl font-black text-duo-text">${ex.prompt}</h2>
+            <div class="p-6 rounded-3xl border-2 border-duo-border bg-duo-surface/50 inline-flex flex-col items-center gap-2 mx-auto">
+              <div class="thai-text text-4xl sm:text-5xl font-black text-duo-text">${ex.thai}</div>
+              ${state.showRomanization ? `<div class="text-base font-extrabold text-duo-blue">${ex.rtgs}</div>` : ''}
+              <div class="text-sm font-bold text-duo-muted">${ex.en}</div>
+              <button onclick="speakThai('${ex.thai}')" class="mt-2 btn-3d btn-white px-4 py-2 rounded-xl text-xs font-extrabold text-duo-blue uppercase flex items-center gap-1.5">
+                🔊 Listen First
+              </button>
+            </div>
+            <div class="pt-2 flex flex-col items-center gap-3">
+              <button id="mic-btn" onclick="startSpeechRecognition('${ex.thai}')" class="relative btn-3d btn-blue w-24 h-24 rounded-full flex items-center justify-center shadow-lg">
+                <svg class="w-11 h-11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
+              </button>
+              <div id="speech-status" class="text-sm font-extrabold text-duo-muted">Tap the microphone and speak aloud</div>
+              <button onclick="skipExercise()" class="text-xs font-extrabold uppercase text-duo-muted hover:text-duo-blue underline mt-1">Can't speak right now?</button>
+            </div>
+          </div>
+        `;
+      } else if (ex.type === 'write') {
+        body.innerHTML = `
+          <div class="animate-pop space-y-5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-2xl font-black text-duo-text">${ex.prompt}</h2>
+                <div class="text-sm font-bold text-duo-blue mt-0.5">${ex.rtgs} · ${ex.meaning}</div>
+              </div>
+              <button onclick="speakThai('${ex.char}')" class="btn-3d btn-blue px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase">🔊 Hear</button>
+            </div>
+            <div class="relative rounded-3xl border-2 border-duo-border overflow-hidden bg-white shadow-inner">
+              <canvas id="lesson-trace-canvas" class="tracing-pad w-full h-64 sm:h-72 block"></canvas>
+              <button onclick="clearLessonCanvas()" class="absolute top-3 right-3 btn-3d btn-white px-3 py-1.5 rounded-xl text-xs font-extrabold uppercase">Clear</button>
+            </div>
+            <div class="text-center text-xs font-bold text-duo-muted">Draw over the faint outline with your mouse or finger, then tap Check!</div>
+          </div>
+        `;
+        setTimeout(() => initLessonCanvas(ex.char), 40);
+      }
+    }
+
+    function selectOption(idx) {
+      if (hasChecked) return;
+      selectedAnswer = idx;
+      document.querySelectorAll('[data-opt]').forEach(el => {
+        el.classList.toggle('selected', Number(el.dataset.opt) === idx);
+      });
+      document.getElementById('lesson-action-btn').disabled = false;
+    }
+
+    function toggleTile(idx, text) {
+      if (hasChecked) return;
+      const bankEl = document.getElementById(`bank-tile-${idx}`);
+      const existing = builtTiles.findIndex(t => t.idx === idx);
+      if (existing >= 0) {
+        builtTiles.splice(existing, 1);
+        bankEl.classList.remove('used');
+      } else {
+        builtTiles.push({ idx, text });
+        bankEl.classList.add('used');
+        speakThai(text);
+      }
+      renderAnswerTray();
+      document.getElementById('lesson-action-btn').disabled = builtTiles.length === 0;
+    }
+
+    function renderAnswerTray() {
+      const tray = document.getElementById('answer-tray');
+      if (builtTiles.length === 0) {
+        tray.innerHTML = `<span class="text-xs font-bold text-duo-muted">Tap tiles below to assemble...</span>`;
+        return;
+      }
+      tray.innerHTML = builtTiles.map(t => `
+        <button onclick="toggleTile(${t.idx}, '${t.text}')" class="word-tile thai-text text-xl">${t.text}</button>
+      `).join('');
+    }
+
+    function initLessonCanvas(char) {
+      const canvas = document.getElementById('lesson-trace-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      traceCtx = canvas.getContext('2d');
+      drawGhostChar(traceCtx, canvas.width, canvas.height, char);
+
+      let drawing = false;
+      const start = (e) => {
+        drawing = true;
+        traceHasStroke = true;
+        document.getElementById('lesson-action-btn').disabled = false;
+        const p = getCanvasPos(canvas, e);
+        traceCtx.beginPath();
+        traceCtx.moveTo(p.x, p.y);
+      };
+      const move = (e) => {
+        if (!drawing) return;
+        e.preventDefault();
+        const p = getCanvasPos(canvas, e);
+        traceCtx.lineWidth = 11;
+        traceCtx.lineCap = 'round';
+        traceCtx.lineJoin = 'round';
+        traceCtx.strokeStyle = '#58CC02';
+        traceCtx.lineTo(p.x, p.y);
+        traceCtx.stroke();
+      };
+      const end = () => { drawing = false; };
+
+      canvas.onmousedown = start;
+      canvas.onmousemove = move;
+      window.onmouseup = end;
+      canvas.ontouchstart = start;
+      canvas.ontouchmove = move;
+      canvas.ontouchend = end;
+    }
+
+    function clearLessonCanvas() {
+      const canvas = document.getElementById('lesson-trace-canvas');
+      if (!canvas || !traceCtx) return;
+      const ex = currentExercises[exIndex];
+      traceCtx.clearRect(0, 0, canvas.width, canvas.height);
+      drawGhostChar(traceCtx, canvas.width, canvas.height, ex.char);
+      traceHasStroke = false;
+      document.getElementById('lesson-action-btn').disabled = true;
+    }
+
+    function startSpeechRecognition(targetThai) {
+      const micBtn = document.getElementById('mic-btn');
+      const status = document.getElementById('speech-status');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!SpeechRec) {
+        status.textContent = `Simulated match! Great pronunciation of "${targetThai}"`;
+        status.className = 'text-sm font-extrabold text-duo-green';
+        selectedAnswer = 'spoken_ok';
+        document.getElementById('lesson-action-btn').disabled = false;
+        showFeedback(true, `Nicely done! เก่งมาก!`, targetThai);
+        return;
+      }
+
+      try {
+        const rec = new SpeechRec();
+        rec.lang = 'th-TH';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+
+        micBtn.classList.add('mic-pulse');
+        status.textContent = 'Listening... speak now!';
+        status.className = 'text-sm font-extrabold text-duo-blue';
+
+        rec.onresult = (event) => {
+          micBtn.classList.remove('mic-pulse');
+          const transcript = event.results[0][0].transcript;
+          status.textContent = `You said: "${transcript}"`;
+          status.className = 'text-sm font-extrabold text-duo-green';
+          selectedAnswer = 'spoken_ok';
+          showFeedback(true, 'Awesome pronunciation! เก่งมาก!', targetThai);
+        };
+
+        rec.onerror = () => {
+          micBtn.classList.remove('mic-pulse');
+          status.textContent = `Nice try! Tap Check to continue.`;
+          selectedAnswer = 'spoken_ok';
+          document.getElementById('lesson-action-btn').disabled = false;
+        };
+
+        rec.onend = () => {
+          micBtn.classList.remove('mic-pulse');
+        };
+
+        rec.start();
+      } catch (e) {
+        micBtn.classList.remove('mic-pulse');
+        selectedAnswer = 'spoken_ok';
+        document.getElementById('lesson-action-btn').disabled = false;
+      }
+    }
+
+    function handleLessonAction() {
+      if (hasChecked) {
+        nextExercise();
+        return;
+      }
+
+      const ex = currentExercises[exIndex];
+      let isCorrect = false;
+      let correctSub = '';
+
+      if (ex.type === 'read_mc' || ex.type === 'listen_mc') {
+        isCorrect = selectedAnswer === ex.answer;
+        correctSub = typeof ex.options[ex.answer] === 'string'
+          ? ex.options[ex.answer]
+          : `${ex.options[ex.answer].thai} (${ex.options[ex.answer].en})`;
+        document.querySelectorAll('[data-opt]').forEach(el => {
+          const i = Number(el.dataset.opt);
+          if (i === ex.answer) el.classList.add('correct');
+          else if (i === selectedAnswer && !isCorrect) el.classList.add('wrong');
+        });
+      } else if (ex.type === 'build') {
+        const userAns = builtTiles.map(t => t.text).join('');
+        const targetAns = ex.answer.join('');
+        isCorrect = userAns === targetAns;
+        correctSub = ex.answer.join(' ');
+      } else if (ex.type === 'write') {
+        isCorrect = traceHasStroke;
+        correctSub = `${ex.char} — ${ex.meaning}`;
+      } else if (ex.type === 'speak') {
+        isCorrect = true;
+        correctSub = ex.thai;
+      }
+
+      showFeedback(isCorrect, isCorrect ? 'Nicely done! เก่งมาก!' : 'Correct solution:', correctSub);
+    }
+
+    function showFeedback(isCorrect, title, sub) {
+      hasChecked = true;
+      const footer = document.getElementById('lesson-footer');
+      const fb = document.getElementById('feedback-content');
+      const icon = document.getElementById('feedback-icon');
+      const actionBtn = document.getElementById('lesson-action-btn');
+
+      document.getElementById('lesson-skip-btn').classList.add('hidden');
+      fb.classList.remove('hidden');
+      document.getElementById('feedback-title').textContent = title;
+      document.getElementById('feedback-sub').textContent = sub || '';
+
+      if (isCorrect) {
+        correctCount++;
+        playChime('correct');
+        footer.className = 'fixed bottom-0 inset-x-0 bg-duo-greenLight border-t-2 border-duo-green/30 px-4 sm:px-8 py-4 sm:py-6 drawer-enter text-duo-greenDark';
+        icon.innerHTML = `<svg class="w-7 h-7 text-duo-green" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>`;
+        actionBtn.className = 'btn-3d btn-green px-8 py-3.5 rounded-2xl font-extrabold uppercase text-sm tracking-wider w-full sm:w-auto sm:min-w-[160px]';
+      } else {
+        playChime('wrong');
+        if (!isDrillMode && state.hearts > 0) {
+          state.hearts -= 1;
+          saveState();
+        }
+        footer.className = 'fixed bottom-0 inset-x-0 bg-duo-redLight border-t-2 border-duo-red/30 px-4 sm:px-8 py-4 sm:py-6 drawer-enter text-duo-redDark';
+        icon.innerHTML = `<svg class="w-7 h-7 text-duo-red" viewBox="0 0 24 24" fill="currentColor"><path d="M18.3 5.71a1 1 0 0 0-1.41 0L12 10.59 7.11 5.7A1 1 0 0 0 5.7 7.11L10.59 12 5.7 16.89a1 1 0 1 0 1.41 1.41L12 13.41l4.89 4.89a1 1 0 0 0 1.41-1.41L13.41 12l4.89-4.89a1 1 0 0 0 0-1.4z"/></svg>`;
+        actionBtn.className = 'btn-3d btn-red px-8 py-3.5 rounded-2xl font-extrabold uppercase text-sm tracking-wider w-full sm:w-auto sm:min-w-[160px]';
+      }
+
+      actionBtn.textContent = 'Continue';
+      actionBtn.disabled = false;
+    }
+
+    function skipExercise() {
+      nextExercise();
+    }
+
+    function nextExercise() {
+      exIndex++;
+      if (exIndex >= currentExercises.length) {
+        showLessonComplete();
+      } else {
+        renderExercise();
+      }
+    }
+
+    function showLessonComplete() {
+      playChime('complete');
+      document.getElementById('lesson-progress-bar').style.width = '100%';
+      const earnedXp = isDrillMode ? 15 : 20;
+      const earnedGems = isDrillMode ? 10 : 25;
+      const accuracy = Math.round((correctCount / Math.max(1, currentExercises.length)) * 100);
+
+      state.xp += earnedXp;
+      state.dailyXp += earnedXp;
+      state.gems += earnedGems;
+      if (!isDrillMode && currentLesson && !state.completedLessons.includes(currentLesson.id)) {
+        state.completedLessons.push(currentLesson.id);
+      }
+      saveState();
+      renderLearningPath();
+
+      const body = document.getElementById('lesson-body');
+      body.innerHTML = `
+        <div class="animate-pop text-center space-y-6 py-4">
+          <div class="w-28 h-28 mx-auto animate-float">${MASCOT_SVG}</div>
+          <div>
+            <h2 class="text-3xl font-black text-duo-goldDark">Lesson Complete!</h2>
+            <p class="thai-text text-xl font-bold text-duo-green mt-1">ยอดเยี่ยมมาก! (Awesome!)</p>
+          </div>
+          <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+            <div class="p-4 rounded-2xl border-2 border-duo-gold bg-amber-50">
+              <div class="text-[11px] font-black uppercase text-duo-goldDark">Total XP</div>
+              <div class="text-2xl font-black text-duo-goldDark mt-1">+${earnedXp}</div>
+            </div>
+            <div class="p-4 rounded-2xl border-2 border-duo-green bg-duo-greenLight/60">
+              <div class="text-[11px] font-black uppercase text-duo-greenDark">Accuracy</div>
+              <div class="text-2xl font-black text-duo-greenDark mt-1">${accuracy}%</div>
+            </div>
+            <div class="p-4 rounded-2xl border-2 border-duo-blue bg-duo-blueLight">
+              <div class="text-[11px] font-black uppercase text-duo-blueDark">Gems</div>
+              <div class="text-2xl font-black text-duo-blueDark mt-1">+${earnedGems}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const footer = document.getElementById('lesson-footer');
+      footer.className = 'fixed bottom-0 inset-x-0 border-t-2 border-duo-border bg-white px-4 sm:px-8 py-4 sm:py-6';
+      document.getElementById('feedback-content').classList.add('hidden');
+      document.getElementById('lesson-skip-btn').classList.add('hidden');
+      const actionBtn = document.getElementById('lesson-action-btn');
+      actionBtn.textContent = 'Continue';
+      actionBtn.disabled = false;
+      actionBtn.className = 'btn-3d btn-green px-8 py-3.5 rounded-2xl font-extrabold uppercase text-sm tracking-wider w-full sm:w-auto sm:min-w-[160px]';
+      actionBtn.onclick = () => {
+        actionBtn.onclick = handleLessonAction;
+        exitLesson();
+      };
+    }
+
+    // =========================================================================
+    // 10. INITIALIZE APP
+    // =========================================================================
+    window.onload = function () {
+      updateStatsUI();
+      switchTab('learn');
+      renderLearningPath();
+      renderScriptTab();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+    };
+  </script>
+</body>
+</html>
