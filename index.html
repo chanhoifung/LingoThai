@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LingoThai — Learn Thai, Have Fun!</title>
+  <title>SiamLingo — Learn Thai, Have Fun!</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Nunito (rounded friendly Duolingo-style) & Sarabun (looped traditional Thai) + Mali (handwriting Thai) -->
+  <!-- Google Fonts: Nunito (rounded friendly UI) & Sarabun (looped traditional Thai) + Mali (handwriting Thai) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Nunito:wght@600;700;800;900&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -21,26 +21,26 @@
           },
           colors: {
             duo: {
-              green: '#58CC02',
-              greenDark: '#46A302',
-              greenLight: '#D7FFB8',
-              blue: '#1CB0F6',
-              blueDark: '#1899D6',
-              blueLight: '#DDF4FF',
-              gold: '#FFC800',
-              goldDark: '#E5A400',
-              red: '#FF4B4B',
-              redDark: '#EA2B2B',
-              redLight: '#FFDFE0',
-              purple: '#CE82FF',
-              purpleDark: '#A560E8',
-              orange: '#FF9600',
-              orangeDark: '#CD7900',
-              text: '#3C3C3C',
-              muted: '#777777',
-              border: '#E5E5E5',
+              green: '#0D9488',      // Rebranded to Thai Royal Teal
+              greenDark: '#0F766E',
+              greenLight: '#CCFBF1',
+              blue: '#D97706',       // Rebranded to Golden Saffron / Amber
+              blueDark: '#B45309',
+              blueLight: '#FEF3C7',
+              gold: '#F59E0B',
+              goldDark: '#D97706',
+              red: '#E11D48',        // Warm Rose / Coral
+              redDark: '#BE123C',
+              redLight: '#FFE4E6',
+              purple: '#8B5CF6',
+              purpleDark: '#6D28D9',
+              orange: '#EA580C',
+              orangeDark: '#C2410C',
+              text: '#1F2937',
+              muted: '#6B7280',
+              border: '#E5E7EB',
               bg: '#FFFFFF',
-              surface: '#F7F7F7',
+              surface: '#F9FAFB',
             }
           }
         }
@@ -87,8 +87,26 @@
     }
 
     .btn-green {
-      background-color: #58CC02;
-      border-color: #46A302;
+      background-color: #0D9488;
+      border-color: #0F766E;
+      color: #FFFFFF;
+    }
+    .btn-green:hover:not(:disabled) {
+      background-color: #14B8A6;
+    }
+
+    .btn-blue {
+      background-color: #D97706;
+      border-color: #B45309;
+      color: #FFFFFF;
+    }
+    .btn-blue:hover:not(:disabled) {
+      background-color: #F59E0B;
+    }
+
+    .btn-red {
+      background-color: #E11D48;
+      border-color: #BE123C;
       color: #FFFFFF;
     }
     .btn-green:hover:not(:disabled) {
@@ -181,9 +199,19 @@
       background: #F7F7F7;
     }
     .option-card.selected {
-      border-color: #1CB0F6;
-      background: #DDF4FF;
-      color: #1899D6;
+      border-color: #D97706;
+      background: #FEF3C7;
+      color: #B45309;
+    }
+    .option-card.correct {
+      border-color: #0D9488;
+      background: #CCFBF1;
+      color: #0F766E;
+    }
+    .option-card.wrong {
+      border-color: #E11D48;
+      background: #FFE4E6;
+      color: #BE123C;
     }
     .option-card.correct {
       border-color: #58CC02;
@@ -267,7 +295,7 @@
       <!-- Mobile Brand / Desktop Spacer -->
       <div class="flex items-center gap-2 lg:hidden">
         <div id="mobile-mascot" class="w-8 h-8"></div>
-        <span class="font-black text-xl text-duo-green tracking-tight">LingoThai</span>
+        <span class="font-black text-xl text-duo-green tracking-tight">SiamLingo</span>
       </div>
 
       <!-- Thai Flag Badge -->
@@ -331,7 +359,7 @@
         <div class="flex items-center gap-3 px-2 mb-8">
           <div id="desktop-mascot" class="w-11 h-11 animate-float"></div>
           <div>
-            <div class="font-black text-2xl text-duo-green leading-none tracking-tight">LingoThai</div>
+            <div class="font-black text-2xl text-duo-green leading-none tracking-tight">SiamLingo</div>
             <div class="text-xs font-bold text-duo-muted mt-0.5">ภาษาไทยง่ายๆ</div>
           </div>
         </div>
@@ -377,7 +405,7 @@
         <!-- ==================== TAB 1: LEARN (WINDING PATH) ==================== -->
         <section id="tab-learn" class="space-y-10">
           <!-- Welcome Banner -->
-          <div class="bg-gradient-to-r from-duo-green to-[#6BE00C] rounded-3xl p-5 sm:p-6 text-white shadow-sm border-b-4 border-duo-greenDark flex items-center justify-between gap-4">
+          <div class="bg-gradient-to-r from-[#0F766E] to-[#14B8A6] rounded-3xl p-5 sm:p-6 text-white shadow-sm border-b-4 border-[#115E59] flex items-center justify-between gap-4">
             <div>
               <div class="text-xs font-extrabold uppercase tracking-widest opacity-90">Sawàtdii! สวัสดี!</div>
               <h1 class="text-2xl sm:text-3xl font-black mt-1">Ready to master Thai?</h1>
@@ -615,22 +643,33 @@
   <!-- ==================== JAVASCRIPT ==================== -->
   <script>
     // =========================================================================
-    // 1. MASCOT SVG
+    // 1. MASCOT SVG (Friendly Thai Elephant — "Chang")
     // =========================================================================
     const MASCOT_SVG = `
       <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-sm">
-        <circle cx="50" cy="54" r="38" fill="#58CC02"/>
-        <ellipse cx="20" cy="48" rx="14" ry="18" fill="#46A302"/>
-        <ellipse cx="80" cy="48" rx="14" ry="18" fill="#46A302"/>
-        <circle cx="50" cy="52" r="31" fill="#61E002"/>
-        <circle cx="38" cy="45" r="10" fill="#FFFFFF"/>
-        <circle cx="62" cy="45" r="10" fill="#FFFFFF"/>
-        <circle cx="40" cy="45" r="5" fill="#3C3C3C"/>
-        <circle cx="64" cy="45" r="5" fill="#3C3C3C"/>
-        <circle cx="42" cy="43" r="1.8" fill="#FFFFFF"/>
-        <circle cx="66" cy="43" r="1.8" fill="#FFFFFF"/>
-        <path d="M44 58 Q50 74 56 58 Z" fill="#FFC800"/>
-        <path d="M36 22 L50 12 L64 22 Z" fill="#FFC800"/>
+        <!-- Ears -->
+        <ellipse cx="18" cy="48" rx="15" ry="20" fill="#0F766E"/>
+        <ellipse cx="82" cy="48" rx="15" ry="20" fill="#0F766E"/>
+        <ellipse cx="20" cy="48" rx="9" ry="13" fill="#FDE68A"/>
+        <ellipse cx="80" cy="48" rx="9" ry="13" fill="#FDE68A"/>
+        <!-- Head -->
+        <circle cx="50" cy="48" r="31" fill="#14B8A6"/>
+        <!-- Forehead Thai-style crown accent -->
+        <path d="M40 20 L50 9 L60 20 Z" fill="#F59E0B"/>
+        <!-- Eyes -->
+        <circle cx="38" cy="44" r="6" fill="#FFFFFF"/>
+        <circle cx="62" cy="44" r="6" fill="#FFFFFF"/>
+        <circle cx="39" cy="44" r="3.2" fill="#1F2937"/>
+        <circle cx="61" cy="44" r="3.2" fill="#1F2937"/>
+        <circle cx="40.5" cy="42.5" r="1.2" fill="#FFFFFF"/>
+        <circle cx="62.5" cy="42.5" r="1.2" fill="#FFFFFF"/>
+        <!-- Cute Tusks -->
+        <path d="M36 61 Q30 68 35 72 Q39 67 41 61 Z" fill="#FFFBEB"/>
+        <path d="M64 61 Q70 68 65 72 Q61 67 59 61 Z" fill="#FFFBEB"/>
+        <!-- Trunk -->
+        <path d="M42 54 Q50 52 58 54 L56 76 Q55 86 46 84 Q41 82 44 76 Z" fill="#0D9488"/>
+        <path d="M45 64 Q50 66 55 64" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round"/>
+        <path d="M45 71 Q50 73 55 71" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round"/>
       </svg>
     `;
 
@@ -793,8 +832,8 @@
         id: 'unit-1',
         title: 'Unit 1: Basics & Greetings',
         subtitle: 'Hello, goodbye, polite particles & introductions',
-        color: '#58CC02',
-        colorDark: '#46A302',
+        color: '#0D9488',
+        colorDark: '#0F766E',
         lessons: [
           {
             id: 'u1-l1',
@@ -835,8 +874,8 @@
         id: 'unit-2',
         title: 'Unit 2: Thai Script — Consonants',
         subtitle: 'Master Mid, High & Low class consonants by writing them',
-        color: '#1CB0F6',
-        colorDark: '#1899D6',
+        color: '#D97706',
+        colorDark: '#B45309',
         lessons: [
           {
             id: 'u2-l1',
