@@ -731,8 +731,23 @@
         utter.lang = 'th-TH';
         utter.rate = slow ? 0.65 : 0.92;
         const voices = window.speechSynthesis.getVoices();
-        const thaiVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('th'));
-        if (thaiVoice) utter.voice = thaiVoice;
+        const thaiVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('th'));
+        // Prefer a male Thai voice if available on the user's device/browser
+        const maleHints = ['male', 'niwat', 'pattara', 'somchai', 'kittisak', 'man'];
+        const maleThaiVoice = thaiVoices.find(v => {
+          const n = (v.name || '').toLowerCase();
+          return maleHints.some(hint => n.includes(hint));
+        });
+        if (maleThaiVoice) {
+          utter.voice = maleThaiVoice;
+          utter.pitch = 1.0;
+        } else if (thaiVoices.length > 0) {
+          utter.voice = thaiVoices[0];
+          // Slightly lower pitch when only a default/female Thai voice is installed
+          utter.pitch = 0.82;
+        } else {
+          utter.pitch = 0.82;
+        }
         window.speechSynthesis.speak(utter);
       } catch (e) {}
     }
