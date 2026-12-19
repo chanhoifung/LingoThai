@@ -50,10 +50,10 @@
 
   <style>
     :root {
-      --thai-font: "Sarabun", "Mali", "Nunito", sans-serif;
-    }
-    body.thai-font-mali {
       --thai-font: "Mali", "Sarabun", "Nunito", sans-serif;
+    }
+    body.thai-font-sarabun {
+      --thai-font: "Sarabun", "Mali", "Nunito", sans-serif;
     }
     * {
       -webkit-tap-highlight-color: transparent;
@@ -1259,7 +1259,7 @@
       gems: 450,
       hearts: 5,
       showRomanization: true,
-      thaiFont: 'Sarabun',
+      thaiFont: 'Mali',
       completedLessons: ['u1-l1']
     };
 
@@ -1300,7 +1300,7 @@
 
     function setThaiFont(fontName) {
       state.thaiFont = fontName;
-      document.body.classList.toggle('thai-font-mali', fontName === 'Mali');
+      document.body.classList.toggle('thai-font-sarabun', fontName === 'Sarabun');
       document.querySelectorAll('.font-toggle-btn').forEach(btn => {
         const active = btn.dataset.font === fontName;
         btn.classList.toggle('bg-duo-blueLight', active);
@@ -1513,11 +1513,20 @@
     function drawGhostChar(ctx, w, h, char) {
       ctx.save();
       ctx.fillStyle = '#E5E5E5';
-      const activeFont = state.thaiFont === 'Mali' ? '"Mali"' : '"Sarabun"';
-      ctx.font = `700 ${Math.min(w, h) * 0.72}px ${activeFont}, "Sarabun", sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(char, w / 2, h / 2 + 8);
+      const activeFont = state.thaiFont === 'Sarabun' ? '"Sarabun"' : '"Mali"';
+      const draw = () => {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#E5E5E5';
+        ctx.font = `700 ${Math.min(w, h) * 0.72}px ${activeFont}, "Mali", "Sarabun", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(char, w / 2, h / 2 + 8);
+      };
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load(`700 48px ${activeFont}`).then(draw).catch(draw);
+      } else {
+        draw();
+      }
       ctx.restore();
     }
 
@@ -1989,7 +1998,7 @@
         if (el) el.innerHTML = MASCOT_SVG;
       });
       updateStatsUI();
-      setThaiFont(state.thaiFont || 'Sarabun');
+      setThaiFont(state.thaiFont || 'Mali');
       switchTab('learn');
       renderLearningPath();
       renderScriptTab();
